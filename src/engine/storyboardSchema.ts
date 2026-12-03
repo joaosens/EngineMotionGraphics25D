@@ -166,12 +166,20 @@ export const storyboardSceneSchema = z
     }
   });
 
+export const storyboardAudioSchema = z.object({
+  src: z.string().min(1),
+  volume: z.number().min(0).max(2).default(1),
+  startFromFrame: z.number().int().nonnegative().default(0),
+  durationInSeconds: z.number().positive().optional(),
+});
+
 export const storyboardConfigSchema = z.object({
   title: z.string(),
   fps: z.number().int().positive().default(30),
   width: z.number().int().positive().default(1080),
   height: z.number().int().positive().default(1920),
   perspective: z.number().positive().default(1000),
+  audio: storyboardAudioSchema.optional(),
   scenes: z.array(storyboardSceneSchema).min(1),
 });
 
@@ -200,6 +208,17 @@ export const computeStoryboardTimeline = (config: StoryboardConfig) => {
     cursor = end;
     return { scene, from, durationInFrames, end };
   });
+
+  if (config.audio?.durationInSeconds && segments.length > 0) {
+    const minAudioFrames = Math.ceil(config.audio.durationInSeconds * config.fps);
+    if (minAudioFrames > cursor) {
+      const extraFrames = minAudioFrames - cursor;
+      const last = segments[segments.length - 1];
+      last.durationInFrames += extraFrames;
+      last.end += extraFrames;
+      cursor = minAudioFrames;
+    }
+  }
 
   return {
     totalFrames: cursor,

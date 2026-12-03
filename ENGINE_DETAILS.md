@@ -180,3 +180,24 @@ npm run render:storyboard
 # Sobrescrita pontual no PowerShell antes de renderizar
 $env:REMOTION_APP_OUTPUT_FILENAME="teste-rapido.mp4"; npm run render:storyboard
 ```
+
+---
+
+## 10. Injeção de Áudio (`public/audio/voice.mp3`) e Telemetria
+
+Para acoplar narração gerada por orquestradores externos (ex: `ContentAITech`), injete o arquivo de áudio em `public/audio/voice.mp3` e configure via `.env` ou via campo opcional `audio` no `src/data/mock_storyboard.json`:
+
+- **Via `mock_storyboard.json`**:
+  ```json
+  "audio": {
+    "src": "audio/voice.mp3",
+    "volume": 1.0,
+    "startFromFrame": 0,
+    "durationInSeconds": 14.5
+  }
+  ```
+  Quando `audio.durationInSeconds` excede a soma das cenas, `computeStoryboardTimeline` estende automaticamente a última cena para evitar corte abrupto da narração.
+- **Via `.env`**:
+  - `REMOTION_APP_AUDIO_SRC=audio/voice.mp3` (vazio por padrão; sem áudio injetado o render prossegue sem erro 404)
+  - `REMOTION_APP_AUDIO_VOLUME=1.0`
+  - `REMOTION_APP_SHOW_TELEMETRY=false` (oculta o rodapé de telemetria em renders automatizados; defina `true` para depuração visual)

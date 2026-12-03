@@ -11,6 +11,7 @@ import {
   storyboardRendererInputSchema,
 } from './compositions/StoryboardEngineRenderer';
 import { computeStoryboardTimeline } from './engine/storyboardSchema';
+import { engineConfig } from './engine/config';
 import { ACTS, VIDEO_CONFIG } from './engine/timing';
 import { Act01_HookAndShatter } from './scenes/Act01_HookAndShatter';
 import { Act02_OrangeVoid } from './scenes/Act02_OrangeVoid';
@@ -137,7 +138,7 @@ export const RemotionRoot: React.FC = () => {
           schema={storyboardRendererInputSchema}
           defaultProps={{
             storyboard: DEFAULT_STORYBOARD,
-            showTelemetry: true,
+            showTelemetry: engineConfig.features.showTelemetry,
           }}
           calculateMetadata={({ props }) => {
             const timeline = computeStoryboardTimeline(props.storyboard);

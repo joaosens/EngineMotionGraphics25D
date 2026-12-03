@@ -17,6 +17,11 @@ export interface EngineConfig {
   };
   features: {
     enableHeavyParticles: boolean;
+    showTelemetry: boolean;
+  };
+  audio: {
+    src: string;
+    volume: number;
   };
   output: {
     filename: string;
@@ -44,6 +49,11 @@ const DEFAULT_CONFIG: EngineConfig = {
   },
   features: {
     enableHeavyParticles: true,
+    showTelemetry: false,
+  },
+  audio: {
+    src: '',
+    volume: 1.0,
   },
   output: {
     filename: 'cinematic-engine-2.5d.mp4',
@@ -72,6 +82,18 @@ const parsePositiveNumber = (
   const parsed = Number(raw);
   if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
   return Math.min(max, Math.max(min, parsed));
+};
+
+const parseRangeNumber = (
+  raw: string | undefined,
+  fallback: number,
+  min = 0,
+  max = 2.0
+): number => {
+  if (!raw) return fallback;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < min) return fallback;
+  return Math.min(max, parsed);
 };
 
 const parseBoolean = (raw: string | undefined, fallback: boolean): boolean => {
@@ -113,6 +135,9 @@ const readStaticRuntimeEnv = (): EngineEnvInput => {
     REMOTION_APP_SPRING_SPEED: process.env.REMOTION_APP_SPRING_SPEED,
     REMOTION_APP_ENABLE_HEAVY_PARTICLES:
       process.env.REMOTION_APP_ENABLE_HEAVY_PARTICLES,
+    REMOTION_APP_SHOW_TELEMETRY: process.env.REMOTION_APP_SHOW_TELEMETRY,
+    REMOTION_APP_AUDIO_SRC: process.env.REMOTION_APP_AUDIO_SRC,
+    REMOTION_APP_AUDIO_VOLUME: process.env.REMOTION_APP_AUDIO_VOLUME,
     REMOTION_APP_OUTPUT_FILENAME: process.env.REMOTION_APP_OUTPUT_FILENAME,
   };
 };
@@ -171,6 +196,19 @@ export const createEngineConfig = (envOverride?: EngineEnvInput): EngineConfig =
       enableHeavyParticles: parseBoolean(
         env.REMOTION_APP_ENABLE_HEAVY_PARTICLES,
         DEFAULT_CONFIG.features.enableHeavyParticles
+      ),
+      showTelemetry: parseBoolean(
+        env.REMOTION_APP_SHOW_TELEMETRY,
+        DEFAULT_CONFIG.features.showTelemetry
+      ),
+    },
+    audio: {
+      src: (env.REMOTION_APP_AUDIO_SRC ?? '').trim().replace(/^\/+/, ''),
+      volume: parseRangeNumber(
+        env.REMOTION_APP_AUDIO_VOLUME,
+        DEFAULT_CONFIG.audio.volume,
+        0,
+        2.0
       ),
     },
     output: {

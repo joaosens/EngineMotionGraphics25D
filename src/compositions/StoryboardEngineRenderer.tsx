@@ -1,9 +1,11 @@
 import React from 'react';
 import {
   AbsoluteFill,
+  Audio,
   Sequence,
   interpolate,
   spring,
+  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
@@ -344,8 +346,21 @@ export const StoryboardEngineRenderer: React.FC<StoryboardRendererProps> = ({
     timeline.segments.find((s) => frame >= s.from && frame < s.end) ??
     timeline.segments[timeline.segments.length - 1];
 
+  const rawAudioSrc = (storyboard.audio?.src ?? engineConfig.audio.src ?? '').trim();
+  const normalizedAudioSrc = rawAudioSrc.replace(/^\/+/, '');
+  const audioVolume = storyboard.audio?.volume ?? engineConfig.audio.volume;
+  const audioStartFrom = storyboard.audio?.startFromFrame ?? 0;
+
   return (
     <AbsoluteFill className="bg-black">
+      {normalizedAudioSrc.length > 0 && (
+        <Audio
+          src={staticFile(normalizedAudioSrc)}
+          volume={audioVolume}
+          startFrom={audioStartFrom}
+        />
+      )}
+
       {timeline.segments.map((seg) => (
         <Sequence
           key={seg.scene.id}

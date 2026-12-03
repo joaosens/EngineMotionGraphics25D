@@ -6,3 +6,5 @@ dist/
 *.log
 .env
 .env.prod
+public/audio/*.mp3
+public/audio/*.wav
