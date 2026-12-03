@@ -1,7 +1,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 
-export type BackdropTheme = 'dracula' | 'cyber' | 'obsidian';
+export type BackdropTheme = 'dracula' | 'cyber' | 'obsidian' | 'dark-tech';
 
 interface DarkAtmosphereBackgroundProps {
   variant?: BackdropTheme;
@@ -29,6 +29,12 @@ const THEME_PALETTES: Record<
     orb1: 'rgba(249, 115, 22, 0.18)',
     orb2: 'rgba(99, 102, 241, 0.16)',
     orb3: 'rgba(255, 255, 255, 0.06)',
+  },
+  'dark-tech': {
+    base: '#05070b',
+    orb1: 'rgba(50, 230, 226, 0.22)', // Ciano Tech #32E6E2
+    orb2: 'rgba(245, 165, 36, 0.16)', // Âmbar de Alerta #F5A524
+    orb3: 'rgba(50, 230, 226, 0.08)',
   },
 };
 
