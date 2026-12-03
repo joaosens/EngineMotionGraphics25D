@@ -5,6 +5,12 @@ import {
   cinematicEngineSchema,
 } from './compositions/CinematicEngine25D';
 import { SpatialWorkspaceShowcase } from './compositions/SpatialWorkspaceShowcase';
+import {
+  DEFAULT_STORYBOARD,
+  StoryboardEngineRenderer,
+  storyboardRendererInputSchema,
+} from './compositions/StoryboardEngineRenderer';
+import { computeStoryboardTimeline } from './engine/storyboardSchema';
 import { ACTS, VIDEO_CONFIG } from './engine/timing';
 import { Act01_HookAndShatter } from './scenes/Act01_HookAndShatter';
 import { Act02_OrangeVoid } from './scenes/Act02_OrangeVoid';
@@ -117,6 +123,31 @@ export const RemotionRoot: React.FC = () => {
           fps={VIDEO_CONFIG.fps}
           width={VIDEO_CONFIG.width}
           height={VIDEO_CONFIG.height}
+        />
+      </Folder>
+
+      <Folder name="StoryboardBrain">
+        <Composition
+          id="StoryboardEngine"
+          component={StoryboardEngineRenderer}
+          durationInFrames={computeStoryboardTimeline(DEFAULT_STORYBOARD).totalFrames}
+          fps={DEFAULT_STORYBOARD.fps}
+          width={DEFAULT_STORYBOARD.width}
+          height={DEFAULT_STORYBOARD.height}
+          schema={storyboardRendererInputSchema}
+          defaultProps={{
+            storyboard: DEFAULT_STORYBOARD,
+            showTelemetry: true,
+          }}
+          calculateMetadata={({ props }) => {
+            const timeline = computeStoryboardTimeline(props.storyboard);
+            return {
+              durationInFrames: timeline.totalFrames,
+              fps: props.storyboard.fps,
+              width: props.storyboard.width,
+              height: props.storyboard.height,
+            };
+          }}
         />
       </Folder>
     </>

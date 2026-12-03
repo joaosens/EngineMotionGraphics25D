@@ -27,7 +27,7 @@ export interface CameraKeyframe extends CameraState {
 export interface KineticWordStyle {
   color?: string;
   scaleBoost?: number;
-  font?: 'display' | 'impact' | 'mono' | 'pixel' | 'ui';
+  font?: 'display' | 'impact' | 'mono' | 'code' | 'pixel' | 'ui';
   glow?: boolean;
   glowColor?: string;
   rotateOffset?: number;
