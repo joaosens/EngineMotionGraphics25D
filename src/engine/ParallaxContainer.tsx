@@ -168,6 +168,8 @@ interface ParallaxItemProps {
   rotateY?: number;
   rotateZ?: number;
   scale?: number;
+  layerIndex?: number;
+  layerStepZ?: number;
   compensateScale?: boolean;
   autoShadow?: boolean;
   floatInert?: boolean;
@@ -178,7 +180,8 @@ interface ParallaxItemProps {
 }
 
 /**
- * Posiciona qualquer elemento 2D ou fundo no eixo Z (translateZ) dentro do ParallaxContainer.
+ * Posiciona qualquer elemento 2D ou fundo no eixo Z (translateZ) dentro do ParallaxContainer,
+ * somando layerIndex * layerStepZ para garantir que múltiplos assets nunca disputem o mesmo plano Z.
  */
 export const ParallaxItem: React.FC<ParallaxItemProps> = ({
   children,
@@ -189,6 +192,8 @@ export const ParallaxItem: React.FC<ParallaxItemProps> = ({
   rotateY = 0,
   rotateZ = 0,
   scale = 1,
+  layerIndex = 0,
+  layerStepZ = 2,
   compensateScale = false,
   autoShadow = true,
   floatInert = false,
@@ -203,10 +208,13 @@ export const ParallaxItem: React.FC<ParallaxItemProps> = ({
   const floatY = floatInert ? Math.sin((frame + floatPhase) / 14) * 7 : 0;
   const floatRot = floatInert ? Math.cos((frame + floatPhase) / 18) * 0.75 : 0;
 
+  const effectiveZ = z + layerIndex * layerStepZ;
+  const effectiveZIndex = zIndex ?? Math.round(1000 + effectiveZ) + layerIndex;
+
   const transform = projectZTransform({
     x,
     y: y + floatY,
-    z,
+    z: effectiveZ,
     rotateX,
     rotateY,
     rotateZ: rotateZ + floatRot,
@@ -215,7 +223,7 @@ export const ParallaxItem: React.FC<ParallaxItemProps> = ({
     compensateScale,
   });
 
-  const filter = autoShadow ? computeDepthShadow(z) : undefined;
+  const filter = autoShadow ? computeDepthShadow(effectiveZ) : undefined;
 
   return (
     <div
@@ -224,7 +232,7 @@ export const ParallaxItem: React.FC<ParallaxItemProps> = ({
         transformStyle: 'preserve-3d',
         transform,
         filter: filter === 'none' ? undefined : filter,
-        zIndex,
+        zIndex: effectiveZIndex,
         ...style,
       }}
     >

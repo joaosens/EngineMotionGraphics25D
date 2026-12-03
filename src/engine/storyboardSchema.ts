@@ -26,7 +26,15 @@ export const kineticHighlightSchema = z.object({
   glowColor: z.string().optional(),
 });
 
-export const storyboardSceneSchema = z.object({
+/**
+ * Distanciamento mínimo obrigatório (em px) no eixo Z entre ui.placement.z e text.z
+ * (e entre backdrop.zDepth e ui.placement.z) quando coexistem no mesmo frame.
+ * Impede corte transversal (clipping 3D) durante rotações tiltX / tiltY da câmera.
+ */
+export const MIN_UI_TEXT_Z_GAP = 40;
+
+export const storyboardSceneSchema = z
+  .object({
   id: z.string(),
   name: z.string(),
   durationInSeconds: z.number().positive(),
@@ -48,6 +56,8 @@ export const storyboardSceneSchema = z.object({
     variant: z.enum(['pop', 'slam', 'slideUp', 'orbitPop']).default('pop'),
     font: z.enum(['display', 'impact', 'mono']).default('display'),
     position: z.enum(['top', 'center', 'bottom']).default('top'),
+    /** Plano Z da tipografia; deve manter >= MIN_UI_TEXT_Z_GAP (40px) de distância do plano ui.placement.z */
+    z: z.number().default(140),
     highlights: z.record(z.string(), kineticHighlightSchema).optional(),
   }),
   ui: z.object({
@@ -99,7 +109,31 @@ export const storyboardSceneSchema = z.object({
   transitionOut: z
     .enum(['none', 'grid-orange', 'flash-white', 'cut'])
     .default('none'),
-});
+})
+  .superRefine((scene, ctx) => {
+    // Regra de profundidade: garante separação mínima entre UI e texto para evitar Z-fighting / clipping transversal
+    if (scene.ui.component !== 'None' && scene.text.headline.trim().length > 0) {
+      const zGap = Math.abs(scene.text.z - scene.ui.placement.z);
+      if (zGap < MIN_UI_TEXT_Z_GAP) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['text', 'z'],
+          message: `Colisão de profundidade na cena "${scene.id}": |text.z (${scene.text.z}) - ui.placement.z (${scene.ui.placement.z})| = ${zGap}px é menor que o mínimo obrigatório de ${MIN_UI_TEXT_Z_GAP}px.`,
+        });
+      }
+    }
+
+    if (scene.ui.component !== 'None') {
+      const backdropGap = scene.ui.placement.z - scene.backdrop.zDepth;
+      if (backdropGap < MIN_UI_TEXT_Z_GAP) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['ui', 'placement', 'z'],
+          message: `UI muito próxima do fundo na cena "${scene.id}": gap atual ${backdropGap}px < ${MIN_UI_TEXT_Z_GAP}px.`,
+        });
+      }
+    }
+  });
 
 export const storyboardConfigSchema = z.object({
   title: z.string(),

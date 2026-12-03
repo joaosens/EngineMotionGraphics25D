@@ -18,13 +18,17 @@ interface SpatialLayerProps {
   rotateY?: number;
   rotateZ?: number;
   scale?: number;
+  layerIndex?: number;
+  layerStepZ?: number;
+  zIndex?: number;
   shadow?: ShadowDepth;
   className?: string;
   style?: React.CSSProperties;
 }
 
 /**
- * Wrapper de profundidade 2.5D no eixo Z com sombras espaciais graduadas por elevação.
+ * Wrapper de profundidade 2.5D no eixo Z com ordenação estrita de camadas
+ * (somatório de layerIndex no translateZ e zIndex) e sombras graduadas por elevação.
  */
 export const SpatialLayer: React.FC<SpatialLayerProps> = ({
   children,
@@ -35,16 +39,23 @@ export const SpatialLayer: React.FC<SpatialLayerProps> = ({
   rotateY = 0,
   rotateZ = 0,
   scale = 1,
+  layerIndex = 0,
+  layerStepZ = 2,
+  zIndex,
   shadow = 'float',
   className = '',
   style,
 }) => {
+  const effectiveZ = z + layerIndex * layerStepZ;
+  const effectiveZIndex = zIndex ?? Math.round(1000 + effectiveZ) + layerIndex;
+
   return (
     <div
       className={`preserve-3d ${SHADOW_CLASSES[shadow]} ${className}`}
       style={{
         transformStyle: 'preserve-3d',
-        transform: `translate3d(${x}px, ${y}px, ${z}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`,
+        zIndex: effectiveZIndex,
+        transform: `translate3d(${x}px, ${y}px, ${effectiveZ}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`,
         ...style,
       }}
     >

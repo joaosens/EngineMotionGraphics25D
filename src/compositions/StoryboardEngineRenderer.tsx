@@ -202,8 +202,32 @@ const StoryboardSceneRenderer: React.FC<{
           showAsciiPattern={scene.backdrop.showAsciiPattern}
         />
 
-        {/* Camada de Texto Cinético */}
-        <ParallaxItem z={40} autoShadow={false} zIndex={40}>
+        {/* Camada do Componente 2D selecionado pelo JSON (layerIndex = 1) */}
+        {scene.ui.component !== 'None' && (
+          <ParallaxItem
+            layerIndex={1}
+            layerStepZ={4}
+            x={scene.ui.placement.x}
+            y={scene.ui.placement.y}
+            z={scene.ui.placement.z}
+            rotateX={scene.ui.placement.rotateX}
+            rotateY={scene.ui.placement.rotateY}
+            rotateZ={scene.ui.placement.rotateZ}
+            scale={scene.ui.placement.scale * (0.82 + 0.18 * uiEnter)}
+            floatInert
+          >
+            <div className="w-full flex justify-center">{renderUiComponent()}</div>
+          </ParallaxItem>
+        )}
+
+        {/* Camada de Texto Cinético (layerIndex = 2, sempre >= MIN_UI_TEXT_Z_GAP acima da UI) */}
+        <ParallaxItem
+          layerIndex={2}
+          layerStepZ={4}
+          z={scene.text.z}
+          compensateScale
+          autoShadow={false}
+        >
           <div
             className="absolute left-14 right-14 flex flex-col items-center gap-4"
             style={{ top: TEXT_POSITION_TOP[scene.text.position] }}
@@ -229,23 +253,6 @@ const StoryboardSceneRenderer: React.FC<{
             />
           </div>
         </ParallaxItem>
-
-        {/* Camada do Componente 2D selecionado pelo JSON */}
-        {scene.ui.component !== 'None' && (
-          <ParallaxItem
-            x={scene.ui.placement.x}
-            y={scene.ui.placement.y}
-            z={scene.ui.placement.z}
-            rotateX={scene.ui.placement.rotateX}
-            rotateY={scene.ui.placement.rotateY}
-            rotateZ={scene.ui.placement.rotateZ}
-            scale={scene.ui.placement.scale * (0.82 + 0.18 * uiEnter)}
-            floatInert
-            zIndex={20}
-          >
-            <div className="w-full flex justify-center">{renderUiComponent()}</div>
-          </ParallaxItem>
-        )}
       </ParallaxContainer>
 
       {scene.transitionOut === 'grid-orange' && frame >= gridOutStart && (

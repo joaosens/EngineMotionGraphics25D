@@ -26,6 +26,7 @@ export interface KineticTextProps {
   kickFrame?: number;
   kickDirection?: 1 | -1;
   floatInert?: boolean;
+  wordGapClass?: string;
 }
 
 const stripPunctuation = (word: string) =>
@@ -49,6 +50,7 @@ export const KineticText: React.FC<KineticTextProps> = ({
   kickFrame,
   kickDirection = 1,
   floatInert = false,
+  wordGapClass = 'gap-x-6 gap-y-3',
 }) => {
   const words = text.split(' ');
   const frame = useCurrentFrame();
@@ -71,9 +73,10 @@ export const KineticText: React.FC<KineticTextProps> = ({
 
   return (
     <div
-      className={`flex flex-wrap gap-x-4 gap-y-2 ${justifyClass} ${className}`}
+      className={`flex flex-wrap ${wordGapClass} ${justifyClass} preserve-3d ${className}`}
       style={{
         fontFamily: FONTS[font],
+        transformStyle: 'preserve-3d',
         transform: kick
           ? `translate3d(${kick.x}px, ${kick.y + inertY}px, 0px) rotate(${kick.rotateZ + inertRot}deg) scale(${kick.scaleX}, ${kick.scaleY})`
           : `translate3d(0px, ${inertY}px, 0px) rotate(${inertRot}deg)`,
@@ -119,22 +122,26 @@ export const KineticText: React.FC<KineticTextProps> = ({
 
         const wordFont = highlight?.font ? FONTS[highlight.font] : undefined;
         const displayWord = highlight?.uppercase ? word.toUpperCase() : word;
-        const boostMarginEm =
-          highlight?.scaleBoost && highlight.scaleBoost > 1
-            ? `${((highlight.scaleBoost - 1) * 0.42).toFixed(3)}em`
+        // Margem dinâmica durante o overshoot instantâneo da mola para impedir colisão entre bounding boxes
+        const overshootExcess = Math.max(0, scale - 1);
+        const dynamicMarginEm =
+          overshootExcess > 0.01
+            ? `${(overshootExcess * 0.34).toFixed(3)}em`
             : undefined;
+        const microZ = Number((index * 0.1).toFixed(2));
 
         return (
           <span
             key={`${word}-${index}`}
-            className={`inline-block ${SHADOW_MAP[shadow]}`}
+            className={`relative inline-block ${SHADOW_MAP[shadow]}`}
             style={{
               fontFamily: wordFont,
               color: highlight?.color,
               opacity,
-              marginLeft: boostMarginEm,
-              marginRight: boostMarginEm,
-              transform: `translate3d(0px, ${translateY}px, 0px) scale(${scale}) rotate(${rotate}deg)`,
+              zIndex: index + 1,
+              marginLeft: dynamicMarginEm,
+              marginRight: dynamicMarginEm,
+              transform: `translateY(${translateY}px) translateZ(${microZ}px) scale(${scale}) rotate(${rotate}deg)`,
               textShadow: highlight?.glow
                 ? `0 0 28px ${highlight.glowColor ?? highlight.color ?? '#fde047'}`
                 : undefined,
