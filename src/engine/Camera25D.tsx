@@ -135,13 +135,14 @@ export const ParallaxLayer: React.FC<ParallaxLayerProps> = ({
   const frame = useCurrentFrame();
   const microDriftX = Math.sin(frame / 26) * 4 * depth;
   const microDriftY = Math.cos(frame / 21) * 3 * depth;
+  const bleedScale = zOffset < 0 ? 1.14 : 1;
 
   return (
     <div
       className={`absolute inset-0 preserve-3d ${className}`}
       style={{
         transformStyle: 'preserve-3d',
-        transform: `translate3d(${panX * depth + microDriftX}px, ${panY * depth + microDriftY}px, ${zOffset}px)`,
+        transform: `translate3d(${panX * depth + microDriftX}px, ${panY * depth + microDriftY}px, ${zOffset}px) scale(${bleedScale})`,
         ...style,
       }}
     >

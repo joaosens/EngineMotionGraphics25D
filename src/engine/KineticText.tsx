@@ -119,6 +119,10 @@ export const KineticText: React.FC<KineticTextProps> = ({
 
         const wordFont = highlight?.font ? FONTS[highlight.font] : undefined;
         const displayWord = highlight?.uppercase ? word.toUpperCase() : word;
+        const boostMarginEm =
+          highlight?.scaleBoost && highlight.scaleBoost > 1
+            ? `${((highlight.scaleBoost - 1) * 0.42).toFixed(3)}em`
+            : undefined;
 
         return (
           <span
@@ -128,6 +132,8 @@ export const KineticText: React.FC<KineticTextProps> = ({
               fontFamily: wordFont,
               color: highlight?.color,
               opacity,
+              marginLeft: boostMarginEm,
+              marginRight: boostMarginEm,
               transform: `translate3d(0px, ${translateY}px, 0px) scale(${scale}) rotate(${rotate}deg)`,
               textShadow: highlight?.glow
                 ? `0 0 28px ${highlight.glowColor ?? highlight.color ?? '#fde047'}`

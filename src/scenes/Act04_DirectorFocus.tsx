@@ -134,14 +134,14 @@ export const Act04_DirectorFocus: React.FC = () => {
               </div>
               <KineticText
                 text="O nome dele é MIZAK"
-                startFrame={62}
-                wordStagger={4}
+                startFrame={56}
+                wordStagger={3}
                 preset="bouncyOvershoot"
                 variant="pop"
                 align="left"
                 font="display"
                 shadow="extreme"
-                className="text-[60px] font-black text-white leading-tight"
+                className="text-[62px] font-black text-white leading-tight"
                 highlights={{
                   MIZAK: {
                     color: '#fde047',

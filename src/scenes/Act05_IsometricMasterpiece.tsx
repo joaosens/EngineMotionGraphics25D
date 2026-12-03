@@ -109,7 +109,7 @@ export const Act05_IsometricMasterpiece: React.FC = () => {
             rotZ={rotZ}
           >
             <div
-              className="w-[780px] px-8 py-6 rounded-3xl bg-zinc-950/88 border-2 border-orange-500/70 drop-shadow-[0_26px_24px_rgba(0,0,0,0.8)]"
+              className="w-[780px] px-8 py-6 rounded-3xl bg-zinc-950/90 border-2 border-orange-500/70 drop-shadow-[0_26px_24px_rgba(0,0,0,0.8)]"
               style={{ opacity: card1Opacity }}
             >
               <KineticText
@@ -144,7 +144,7 @@ export const Act05_IsometricMasterpiece: React.FC = () => {
             rotZ={rotZ}
           >
             <div
-              className="w-[740px] px-8 py-6 rounded-3xl bg-zinc-950/92 border-2 border-sky-400/80 drop-shadow-[0_26px_26px_rgba(0,0,0,0.85)]"
+              className="w-[740px] px-8 py-6 rounded-3xl bg-zinc-950/90 border-2 border-sky-400/80 drop-shadow-[0_26px_26px_rgba(0,0,0,0.85)]"
               style={{ opacity: card2Opacity }}
             >
               <div

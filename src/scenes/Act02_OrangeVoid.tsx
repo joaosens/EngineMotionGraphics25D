@@ -113,12 +113,12 @@ export const Act02_OrangeVoid: React.FC = () => {
         </ParallaxLayer>
 
         {/* Pergunta 1 orbitando em nível Z elevado (frente) */}
-        <ParallaxLayer depth={1.25} zOffset={160}>
+        <ParallaxLayer depth={1.15} zOffset={85}>
           <div
-            className="absolute left-12 top-[650px]"
+            className="absolute left-24 top-[620px]"
             style={{
               opacity: frame >= 44 ? Math.min(1, pill1Pop * 1.5) : 0,
-              transform: `translate3d(${orbitX1}px, ${orbitY1}px, 110px) scale(${pill1Pop}) rotate(-6deg)`,
+              transform: `translate3d(${orbitX1}px, ${orbitY1}px, 60px) scale(${pill1Pop}) rotate(-5deg)`,
             }}
           >
             <div className="px-7 py-4 rounded-2xl bg-zinc-950/90 border-2 border-amber-400/80 drop-shadow-[0_24px_20px_rgba(0,0,0,0.6)]">

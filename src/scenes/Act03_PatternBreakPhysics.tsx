@@ -197,9 +197,9 @@ export const Act03_PatternBreakPhysics: React.FC = () => {
 
           {/* Texto de impacto brutal no centro */}
           <ParallaxLayer
-            depth={1.2}
-            zOffset={150}
-            className="flex items-center justify-center px-8"
+            depth={1.15}
+            zOffset={90}
+            className="flex items-center justify-center px-12"
           >
             <KineticText
               text="PERGUNTA ERRADA"
@@ -209,7 +209,7 @@ export const Act03_PatternBreakPhysics: React.FC = () => {
               variant="slam"
               font="impact"
               shadow="extreme"
-              className="text-[128px] tracking-wider leading-[0.95] text-white"
+              className="text-[106px] tracking-wide leading-[0.98] text-white"
               highlights={{
                 PERGUNTA: { color: '#ffffff', uppercase: true },
                 ERRADA: {
