@@ -13,11 +13,12 @@
     "README.md": "Documentacao profissional completa da Engine 2.5D, cérebro JSON e composicoes",
     "src/compositions/StoryboardEngineRenderer.tsx": "Renderizador principal dinamico consumindo mock_storyboard.json com ParallaxContainer e Sequence",
     "src/data/mock_storyboard.json": "Cerebro JSON com 5 cenas de teste (tempos, textos, camera, transicoes e UI components)",
-    "src/engine/storyboardSchema.ts": "Schema Zod v4 e computeStoryboardTimeline para o storyboard JSON"
+    "src/engine/storyboardSchema.ts": "Schema Zod v4 e computeStoryboardTimeline para o storyboard JSON",
+    ".agents/skills/cinematic-engine-25d/SKILL.md": "Skill oficial Antigravity replicando arquitetura, invariantes CSS 3D, janelas 2D, storyboard JSON e checklist visual da Engine 2.5D"
   },
   "decisions": [
     "Engine 2.5D pura em DOM/CSS 3D (perspective 1000-1200px, preserve-3d, zero Three.js/WebGL), fisica deterministica por springs e seno/cosseno via useCurrentFrame(), Fira Code exclusiva para codigo e Inter para UI chrome.",
     "StoryboardBrain controlado por mock_storyboard.json + storyboardSchema.ts + StoryboardEngineRenderer com calculateMetadata dinamico no Root.tsx."
   ],
-  "updatedAt": "2026-12-03T16:54:59.047Z"
+  "updatedAt": "2026-12-03T17:30:50.462Z"
 }
