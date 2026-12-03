@@ -75,7 +75,7 @@ export const SpatialWorkspaceShowcase: React.FC = () => {
         />
 
         {/* Cabeçalho de telemetria espacial */}
-        <ParallaxItem z={-260} y={70} autoShadow={false}>
+        <ParallaxItem z={-260} y={38} autoShadow={false}>
           <div className="w-full flex flex-col items-center gap-2">
             <span
               className="px-4 py-1 rounded-full bg-white/[0.06] border border-[#bd93f9]/40 text-[#bd93f9] text-sm tracking-[0.22em] uppercase"
@@ -96,7 +96,7 @@ export const SpatialWorkspaceShowcase: React.FC = () => {
         <ParallaxItem
           z={-120}
           x={-95}
-          y={195}
+          y={260}
           rotateY={5}
           rotateX={-2}
           scale={0.82 + 0.18 * explorerPop}
@@ -129,7 +129,7 @@ export const SpatialWorkspaceShowcase: React.FC = () => {
         <ParallaxItem
           z={-20}
           x={90}
-          y={530}
+          y={585}
           rotateY={-5}
           rotateX={1.5}
           scale={0.84 + 0.16 * browserPop}
@@ -166,7 +166,7 @@ export const SpatialWorkspaceShowcase: React.FC = () => {
         <ParallaxItem
           z={65}
           x={-45}
-          y={910}
+          y={955}
           rotateY={3.5}
           rotateX={-1}
           scale={0.85 + 0.15 * vscodePop}
@@ -198,7 +198,7 @@ export const SpatialWorkspaceShowcase: React.FC = () => {
         <ParallaxItem
           z={145}
           x={60}
-          y={1370}
+          y={1405}
           rotateY={-3}
           rotateX={2.5}
           scale={0.86 + 0.14 * terminalPop}

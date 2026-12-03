@@ -292,7 +292,7 @@ export const VSCodeDracula: React.FC<VSCodeDraculaProps> = ({
               return (
                 <div
                   key={lineNum}
-                  className="flex items-center px-3 py-0.5 rounded text-[14.5px] leading-snug"
+                  className="flex items-center px-3 py-0.5 rounded text-[13.2px] leading-snug"
                   style={{
                     backgroundColor: isCurrent ? DRACULA.currentLine : 'transparent',
                   }}
