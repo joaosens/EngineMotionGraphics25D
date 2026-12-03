@@ -11,6 +11,7 @@ const config: Config = {
         display: ['Montserrat', 'sans-serif'],
         impact: ['Anton', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
+        code: ['Fira Code', 'monospace'],
         pixel: ['Silkscreen', 'monospace'],
         ui: ['Inter', 'sans-serif'],
       },
