@@ -19,7 +19,9 @@
     "src/components/windows/NewsArticleCard.tsx": "Card Dark Tech de portal IA/Tech com suporte a thumbnail crisp-edges ou normal",
     "src/components/windows/PromptInterface.tsx": "Interface chat Claude/Cursor com input arredondado e digitacao progressiva",
     ".env.example": "Template de variaveis REMOTION_APP_* para identidade visual, branding, fisica e performance toggles",
-    "src/engine/config.ts": "Configuracao tipada com fallbacks, createEngineConfig, hexToRgba e syncEngineCssVariables"
+    "src/engine/config.ts": "Configuracao tipada com fallbacks, createEngineConfig, hexToRgba e syncEngineCssVariables",
+    "ENGINE_DETAILS.md": "Guia completo para Produtores com catalogo de janelas, fundos, camera Z, fontes e mapa do .env.example",
+    "scripts/render.mjs": "Wrapper CLI que carrega .env e renderiza MP4 usando REMOTION_APP_OUTPUT_FILENAME"
   },
   "decisions": [
     "Engine 2.5D pura em DOM/CSS 3D (perspective 1000-1200px, preserve-3d, zero Three.js/WebGL), fisica deterministica por springs e seno/cosseno via useCurrentFrame(), Fira Code exclusiva para codigo e Inter para UI chrome.",
@@ -27,5 +29,5 @@
     "Identidade Dark Tech / Developer Brutalism (#32E6E2 Ciano Tech e #F5A524 Ambar de Alerta) com NewsArticleCard, PromptInterface, CodeDiffWindow e tema dark-tech integrados ao storyboardSchema e StoryboardEngineRenderer.",
     "Parametrizacao global via REMOTION_APP_* em .env.example e src/engine/config.ts (cores via style/CSS vars sem strings dinamicas no Tailwind JIT, branding/CTA, multiplicador de fisica de molas e toggle de particulas pesadas)."
   ],
-  "updatedAt": "2026-12-03T18:30:43.026Z"
+  "updatedAt": "2026-12-03T18:39:16.157Z"
 }

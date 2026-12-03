@@ -18,6 +18,9 @@ export interface EngineConfig {
   features: {
     enableHeavyParticles: boolean;
   };
+  output: {
+    filename: string;
+  };
 }
 
 export type EngineEnvInput = Partial<Record<string, string | undefined>>;
@@ -41,6 +44,9 @@ const DEFAULT_CONFIG: EngineConfig = {
   },
   features: {
     enableHeavyParticles: true,
+  },
+  output: {
+    filename: 'cinematic-engine-2.5d.mp4',
   },
 };
 
@@ -81,6 +87,17 @@ const parseText = (raw: string | undefined, fallback: string): string => {
   return trimmed && trimmed.length > 0 ? trimmed : fallback;
 };
 
+const sanitizeOutputFilename = (
+  raw: string | undefined,
+  fallback: string
+): string => {
+  const trimmed = raw?.trim();
+  if (!trimmed) return fallback;
+  const baseName = trimmed.split(/[\\/]/).pop()?.replace(/[^a-zA-Z0-9._-]/g, '-');
+  if (!baseName) return fallback;
+  return baseName.toLowerCase().endsWith('.mp4') ? baseName : `${baseName}.mp4`;
+};
+
 const readStaticRuntimeEnv = (): EngineEnvInput => {
   if (typeof process === 'undefined' || !process.env) return {};
   return {
@@ -96,6 +113,7 @@ const readStaticRuntimeEnv = (): EngineEnvInput => {
     REMOTION_APP_SPRING_SPEED: process.env.REMOTION_APP_SPRING_SPEED,
     REMOTION_APP_ENABLE_HEAVY_PARTICLES:
       process.env.REMOTION_APP_ENABLE_HEAVY_PARTICLES,
+    REMOTION_APP_OUTPUT_FILENAME: process.env.REMOTION_APP_OUTPUT_FILENAME,
   };
 };
 
@@ -153,6 +171,12 @@ export const createEngineConfig = (envOverride?: EngineEnvInput): EngineConfig =
       enableHeavyParticles: parseBoolean(
         env.REMOTION_APP_ENABLE_HEAVY_PARTICLES,
         DEFAULT_CONFIG.features.enableHeavyParticles
+      ),
+    },
+    output: {
+      filename: sanitizeOutputFilename(
+        env.REMOTION_APP_OUTPUT_FILENAME,
+        DEFAULT_CONFIG.output.filename
       ),
     },
   };

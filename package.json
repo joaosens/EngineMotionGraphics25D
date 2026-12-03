@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "remotion studio src/index.ts",
     "build": "remotion bundle src/index.ts",
-    "render": "remotion render src/index.ts CinematicEngine25D out/cinematic-engine-2.5d.mp4",
+    "render": "node scripts/render.mjs CinematicEngine25D",
+    "render:storyboard": "node scripts/render.mjs StoryboardEngine",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
