@@ -1,4 +1,31 @@
 import { z } from 'zod';
+import { ALL_SFX_IDS } from './audioMap';
+
+export const sfxIdSchema = z.enum(ALL_SFX_IDS);
+
+export const sfxEventSchema = z.object({
+  id: z.string().optional(),
+  frame: z.number().int().nonnegative(),
+  sfxId: sfxIdSchema,
+  volume: z.number().min(0).max(1.5).optional(),
+  durationInFrames: z.number().int().positive().optional(),
+  loop: z.boolean().optional(),
+  playbackRate: z.number().positive().optional(),
+});
+
+export const sceneAudioConfigSchema = z.object({
+  sfxEnabled: z.boolean().default(true),
+  volumeScale: z.number().min(0).max(2).default(1),
+  overrides: z
+    .object({
+      clickSfx: sfxIdSchema.optional(),
+      loadingSfx: sfxIdSchema.optional(),
+      typingSfx: sfxIdSchema.optional(),
+      transitionOutSfx: sfxIdSchema.optional(),
+    })
+    .optional(),
+  extraEvents: z.array(sfxEventSchema).optional(),
+});
 
 export const cameraPoseSchema = z.object({
   cameraX: z.number().default(0),
@@ -130,6 +157,7 @@ export const storyboardSceneSchema = z
   transitionOut: z
     .enum(['none', 'grid-orange', 'flash-white', 'cut'])
     .default('none'),
+  audio: sceneAudioConfigSchema.optional(),
 })
   .superRefine((scene, ctx) => {
     const resolvedUiType = scene.ui.type ?? scene.ui.component;
@@ -167,10 +195,13 @@ export const storyboardSceneSchema = z
   });
 
 export const storyboardAudioSchema = z.object({
-  src: z.string().min(1),
+  src: z.string().optional(),
   volume: z.number().min(0).max(2).default(1),
   startFromFrame: z.number().int().nonnegative().default(0),
   durationInSeconds: z.number().positive().optional(),
+  enableSfx: z.boolean().optional(),
+  masterVolume: z.number().min(0).max(2).optional(),
+  duckAmount: z.number().min(0).max(0.85).default(0.42),
 });
 
 export const storyboardConfigSchema = z.object({

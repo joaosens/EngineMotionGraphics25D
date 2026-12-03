@@ -1,5 +1,6 @@
 import React from 'react';
 import { spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { SFXPlayer } from './SFXPlayer';
 import { getSpringPreset } from './physics';
 
 interface GridTransitionProps {
@@ -9,6 +10,8 @@ interface GridTransitionProps {
   staggerStep?: number;
   cols?: number;
   rows?: number;
+  enableSfx?: boolean;
+  sfxVolume?: number;
 }
 
 /**
@@ -22,6 +25,8 @@ export const GridTransition: React.FC<GridTransitionProps> = ({
   staggerStep = 1.0,
   cols = 12,
   rows = 24,
+  enableSfx = true,
+  sfxVolume = 0.85,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -29,8 +34,23 @@ export const GridTransition: React.FC<GridTransitionProps> = ({
   const total = cols * rows;
 
   return (
-    <div
-      className="absolute inset-0 grid z-50 pointer-events-none"
+    <>
+      {mode !== 'out' && (
+        <SFXPlayer
+          events={[
+            {
+              id: `grid-shatter-${delayStart}`,
+              frame: Math.max(0, Math.round(delayStart)),
+              sfxId: 'gridShatter',
+              volume: sfxVolume,
+              durationInFrames: 34,
+            },
+          ]}
+          enabled={enableSfx}
+        />
+      )}
+      <div
+        className="absolute inset-0 grid z-50 pointer-events-none"
       style={{
         gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
         gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
@@ -67,6 +87,7 @@ export const GridTransition: React.FC<GridTransitionProps> = ({
           />
         );
       })}
-    </div>
+      </div>
+    </>
   );
 };

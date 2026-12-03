@@ -7,8 +7,10 @@ import { Camera25D, ParallaxLayer } from '../engine/Camera25D';
 import { CyberpunkGrid } from '../engine/CyberpunkGrid';
 import { KineticText } from '../engine/KineticText';
 import { MatrixRain } from '../engine/MatrixRain';
+import { SFXPlayer } from '../engine/SFXPlayer';
 import { SpatialLayer } from '../engine/SpatialLayer';
 import { VignetteOverlay } from '../engine/VignetteOverlay';
+import { engineConfig } from '../engine/config';
 import { SPRING_PRESETS, computeCameraShake, useInertFloat } from '../engine/physics';
 import { FONTS } from '../styles/fonts';
 
@@ -337,6 +339,20 @@ export const Act07_MatrixCyberpunk: React.FC = () => {
       </Camera25D>
 
       <VignetteOverlay intensity={0.55} />
+
+      <SFXPlayer
+        events={[
+          {
+            id: 'cyber-matrix-loop',
+            frame: 120,
+            sfxId: 'matrixRainLoop',
+            volume: 0.24,
+            durationInFrames: 300,
+            loop: true,
+          },
+        ]}
+        enabled={engineConfig.features.enableHeavyParticles}
+      />
 
       {flashIn > 0 && (
         <div

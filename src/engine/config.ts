@@ -22,6 +22,8 @@ export interface EngineConfig {
   audio: {
     src: string;
     volume: number;
+    enableSfx: boolean;
+    sfxMasterVolume: number;
   };
   output: {
     filename: string;
@@ -54,6 +56,8 @@ const DEFAULT_CONFIG: EngineConfig = {
   audio: {
     src: '',
     volume: 1.0,
+    enableSfx: true,
+    sfxMasterVolume: 1.0,
   },
   output: {
     filename: 'cinematic-engine-2.5d.mp4',
@@ -138,6 +142,8 @@ const readStaticRuntimeEnv = (): EngineEnvInput => {
     REMOTION_APP_SHOW_TELEMETRY: process.env.REMOTION_APP_SHOW_TELEMETRY,
     REMOTION_APP_AUDIO_SRC: process.env.REMOTION_APP_AUDIO_SRC,
     REMOTION_APP_AUDIO_VOLUME: process.env.REMOTION_APP_AUDIO_VOLUME,
+    REMOTION_APP_ENABLE_SFX: process.env.REMOTION_APP_ENABLE_SFX,
+    REMOTION_APP_SFX_MASTER_VOLUME: process.env.REMOTION_APP_SFX_MASTER_VOLUME,
     REMOTION_APP_OUTPUT_FILENAME: process.env.REMOTION_APP_OUTPUT_FILENAME,
   };
 };
@@ -207,6 +213,16 @@ export const createEngineConfig = (envOverride?: EngineEnvInput): EngineConfig =
       volume: parseRangeNumber(
         env.REMOTION_APP_AUDIO_VOLUME,
         DEFAULT_CONFIG.audio.volume,
+        0,
+        2.0
+      ),
+      enableSfx: parseBoolean(
+        env.REMOTION_APP_ENABLE_SFX,
+        DEFAULT_CONFIG.audio.enableSfx
+      ),
+      sfxMasterVolume: parseRangeNumber(
+        env.REMOTION_APP_SFX_MASTER_VOLUME,
+        DEFAULT_CONFIG.audio.sfxMasterVolume,
         0,
         2.0
       ),

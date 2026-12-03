@@ -1,11 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   AbsoluteFill,
-  Audio,
   Sequence,
   interpolate,
   spring,
-  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
@@ -23,6 +21,8 @@ import mockStoryboardJson from '../data/mock_storyboard.json';
 import { GridTransition } from '../engine/GridTransition';
 import { KineticText } from '../engine/KineticText';
 import { ParallaxContainer, ParallaxItem } from '../engine/ParallaxContainer';
+import { SFXPlayer, type SfxEvent, useDuckingVolume } from '../engine/SFXPlayer';
+import { Audio, staticFile } from 'remotion';
 import { getSpringPreset } from '../engine/physics';
 import { engineConfig } from '../engine/config';
 import {
@@ -50,11 +50,112 @@ const TEXT_POSITION_TOP: Record<'top' | 'center' | 'bottom', string> = {
   bottom: '1380px',
 };
 
+const buildSceneUiAndTransitionSfx = (
+  scene: StoryboardScene,
+  durationInFrames: number
+): SfxEvent[] => {
+  const events: SfxEvent[] = [];
+  const states = scene.ui.states ?? {};
+  const uiType = resolveUiType(scene.ui);
+  const overrides = scene.audio?.overrides;
+  const clickStart = states.clickStartFrame;
+  const loadingStart = states.loadingStartFrame;
+
+  // 1. Interação de Cursor: cursorGlide -> mouseClick exatamente em clickStartFrame
+  if (states.cursorStart && states.cursorEnd) {
+    events.push({
+      id: `${scene.id}-cursor-glide`,
+      frame: 12,
+      sfxId: 'cursorGlide',
+      volume: 0.34,
+    });
+  }
+
+  if (clickStart !== undefined && clickStart < durationInFrames) {
+    events.push({
+      id: `${scene.id}-click`,
+      frame: clickStart,
+      sfxId: overrides?.clickSfx ?? 'mouseClick',
+      volume: 0.7,
+    });
+  }
+
+  // 2. Janelas de digitação (TerminalWindow / PromptInterface): terminalTyping antes do loading
+  if (uiType === 'TerminalWindow' || uiType === 'PromptInterface') {
+    const typingStart = 10;
+    const typingEnd =
+      loadingStart !== undefined
+        ? Math.min(durationInFrames, loadingStart)
+        : clickStart !== undefined
+          ? Math.min(durationInFrames, clickStart)
+          : Math.min(durationInFrames, 65);
+    const typingDur = typingEnd - typingStart;
+    if (typingDur >= 6) {
+      events.push({
+        id: `${scene.id}-typing`,
+        frame: typingStart,
+        sfxId: overrides?.typingSfx ?? 'terminalTyping',
+        volume: 0.36,
+        durationInFrames: typingDur,
+        loop: true,
+      });
+    }
+  }
+
+  // 3. Estado de loading: processingHum em loop até o fim do loading/cena
+  if (loadingStart !== undefined && loadingStart < durationInFrames) {
+    events.push({
+      id: `${scene.id}-processing`,
+      frame: loadingStart,
+      sfxId: overrides?.loadingSfx ?? 'processingHum',
+      volume: 0.3,
+      durationInFrames: Math.max(8, durationInFrames - loadingStart),
+      loop: true,
+    });
+  }
+
+  // 4. Transições de saída (grid-orange dispara gridShatter dentro do GridTransition)
+  if (scene.transitionOut === 'flash-white') {
+    events.push({
+      id: `${scene.id}-flash-riser`,
+      frame: Math.max(0, durationInFrames - 14),
+      sfxId: overrides?.transitionOutSfx ?? 'flashRiser',
+      volume: 0.65,
+      durationInFrames: 14,
+    });
+  } else if (scene.transitionOut === 'cut') {
+    events.push({
+      id: `${scene.id}-cut-static`,
+      frame: Math.max(0, durationInFrames - 3),
+      sfxId: overrides?.transitionOutSfx ?? 'cutStatic',
+      volume: 0.42,
+      durationInFrames: 4,
+    });
+  }
+
+  // 5. Eventos extras injetados por cena (via JSON/Groq)
+  if (scene.audio?.extraEvents) {
+    for (const extra of scene.audio.extraEvents) {
+      events.push(extra);
+    }
+  }
+
+  return events;
+};
+
 const StoryboardSceneRenderer: React.FC<{
   scene: StoryboardScene;
   durationInFrames: number;
   perspective: number;
-}> = ({ scene, durationInFrames, perspective }) => {
+  globalSfxEnabled: boolean;
+  globalMasterVolume: number;
+}> = ({
+  scene,
+  durationInFrames,
+  perspective,
+  globalSfxEnabled,
+  globalMasterVolume,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -241,8 +342,23 @@ const StoryboardSceneRenderer: React.FC<{
         })
       : 0;
 
+  const sceneSfxEvents = useMemo(
+    () => buildSceneUiAndTransitionSfx(scene, durationInFrames),
+    [scene, durationInFrames]
+  );
+
+  const sceneSfxEnabled =
+    globalSfxEnabled && (scene.audio?.sfxEnabled ?? true);
+  const sceneMasterVolume =
+    globalMasterVolume * (scene.audio?.volumeScale ?? 1);
+
   return (
     <AbsoluteFill className="bg-[#05070d]">
+      <SFXPlayer
+        events={sceneSfxEvents}
+        enabled={sceneSfxEnabled}
+        masterVolume={sceneMasterVolume}
+      />
       <ParallaxContainer
         perspective={perspective}
         keyframes={[
@@ -306,6 +422,8 @@ const StoryboardSceneRenderer: React.FC<{
               shadow="float"
               className="text-[54px] font-black text-white leading-[1.12]"
               highlights={scene.text.highlights}
+              enableSfx={sceneSfxEnabled}
+              sfxVolume={scene.audio?.volumeScale ?? 1}
             />
           </div>
         </ParallaxItem>
@@ -319,6 +437,7 @@ const StoryboardSceneRenderer: React.FC<{
           staggerStep={0.68}
           cols={12}
           rows={24}
+          enableSfx={sceneSfxEnabled}
         />
       )}
 
@@ -350,13 +469,46 @@ export const StoryboardEngineRenderer: React.FC<StoryboardRendererProps> = ({
   const normalizedAudioSrc = rawAudioSrc.replace(/^\/+/, '');
   const audioVolume = storyboard.audio?.volume ?? engineConfig.audio.volume;
   const audioStartFrom = storyboard.audio?.startFromFrame ?? 0;
+  const globalSfxEnabled =
+    storyboard.audio?.enableSfx ?? engineConfig.audio.enableSfx;
+  const globalMasterVolume =
+    storyboard.audio?.masterVolume ?? engineConfig.audio.sfxMasterVolume;
+  const duckAmount = storyboard.audio?.duckAmount ?? 0.42;
+
+  // Eventos de impacto em timeline global para guiar o Sidechain Ducking da narração
+  const globalImpactEventsForDucking = useMemo<SfxEvent[]>(() => {
+    const list: SfxEvent[] = [];
+    for (const seg of timeline.segments) {
+      if (seg.scene.text.variant === 'slam') {
+        const words = seg.scene.text.headline.split(' ');
+        words.forEach((_, idx) => {
+          list.push({
+            frame: seg.from + seg.scene.text.startFrame + idx * 3,
+            sfxId: 'heavySlam',
+          });
+        });
+      }
+      if (seg.scene.transitionOut === 'grid-orange') {
+        list.push({
+          frame: seg.from + Math.max(0, seg.durationInFrames - 28),
+          sfxId: 'gridShatter',
+        });
+      }
+    }
+    return list;
+  }, [timeline.segments]);
+
+  const duckedVoiceVolume = useDuckingVolume(globalImpactEventsForDucking, {
+    baseVolume: audioVolume,
+    duckAmount,
+  });
 
   return (
     <AbsoluteFill className="bg-black">
       {normalizedAudioSrc.length > 0 && (
         <Audio
           src={staticFile(normalizedAudioSrc)}
-          volume={audioVolume}
+          volume={duckedVoiceVolume}
           startFrom={audioStartFrom}
         />
       )}
@@ -372,6 +524,8 @@ export const StoryboardEngineRenderer: React.FC<StoryboardRendererProps> = ({
             scene={seg.scene}
             durationInFrames={seg.durationInFrames}
             perspective={storyboard.perspective}
+            globalSfxEnabled={globalSfxEnabled}
+            globalMasterVolume={globalMasterVolume}
           />
         </Sequence>
       ))}

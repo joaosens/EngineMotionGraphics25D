@@ -4,6 +4,10 @@
   "width": 1080,
   "height": 1920,
   "perspective": 1000,
+  "audio": {
+    "masterVolume": 0.95,
+    "duckAmount": 0.42
+  },
   "scenes": [
     {
       "id": "scene-01-ai-news",
@@ -53,7 +57,11 @@
           "cursorEnd": { "x": 690, "y": 512 }
         }
       },
-      "transitionOut": "cut"
+      "transitionOut": "cut",
+      "audio": {
+        "sfxEnabled": true,
+        "volumeScale": 1.0
+      }
     },
     {
       "id": "scene-02-prompt-agent",
@@ -156,7 +164,14 @@
           "cursorEnd": { "x": 778, "y": 24 }
         }
       },
-      "transitionOut": "cut"
+      "transitionOut": "cut",
+      "audio": {
+        "sfxEnabled": true,
+        "volumeScale": 1.0,
+        "extraEvents": [
+          { "frame": 82, "sfxId": "successChime", "volume": 0.65 }
+        ]
+      }
     },
     {
       "id": "scene-04-vscode-dracula",

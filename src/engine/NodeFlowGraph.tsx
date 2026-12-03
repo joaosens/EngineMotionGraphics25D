@@ -1,6 +1,7 @@
 import React from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { FONTS } from '../styles/fonts';
+import { SFXPlayer } from './SFXPlayer';
 import { getSpringPreset } from './physics';
 import type { WorkflowNodeSpec } from './types';
 
@@ -14,6 +15,7 @@ export interface NodeConnection {
 interface NodeFlowGraphProps {
   nodes: WorkflowNodeSpec[];
   connections: NodeConnection[];
+  enableSfx?: boolean;
 }
 
 /**
@@ -23,6 +25,7 @@ interface NodeFlowGraphProps {
 export const NodeFlowGraph: React.FC<NodeFlowGraphProps> = ({
   nodes,
   connections,
+  enableSfx = true,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -31,6 +34,15 @@ export const NodeFlowGraph: React.FC<NodeFlowGraphProps> = ({
 
   return (
     <div className="relative w-full h-full">
+      <SFXPlayer
+        events={nodes.map((node) => ({
+          id: `node-pulse-${node.id}`,
+          frame: node.enterFrame,
+          sfxId: 'nodePulse',
+          volume: 0.52,
+        }))}
+        enabled={enableSfx}
+      />
       {/* Camada de Rotas Pontilhadas SVG */}
       <svg
         className="absolute inset-0 w-full h-full pointer-events-none"

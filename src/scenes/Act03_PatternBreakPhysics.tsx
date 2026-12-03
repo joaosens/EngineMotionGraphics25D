@@ -7,6 +7,7 @@ import { PixelDetective } from '../assets/PixelDetective';
 import { PixelSmoke } from '../assets/PixelSmoke';
 import { Camera25D, ParallaxLayer } from '../engine/Camera25D';
 import { KineticText } from '../engine/KineticText';
+import { SFXPlayer } from '../engine/SFXPlayer';
 import { SpatialLayer } from '../engine/SpatialLayer';
 import { VignetteOverlay } from '../engine/VignetteOverlay';
 import { SPRING_PRESETS, computeCameraShake, useInertFloat } from '../engine/physics';
@@ -262,6 +263,14 @@ export const Act03_PatternBreakPhysics: React.FC = () => {
       </Camera25D>
 
       <VignetteOverlay intensity={0.55} />
+      <SFXPlayer
+        events={FALLING_PROPS.map((spec, idx) => ({
+          id: `bounce-${spec.id}`,
+          frame: spec.startFrame + 28 - 50,
+          sfxId: 'objectBounce',
+          volume: Math.max(0.35, 0.65 - idx * 0.04),
+        }))}
+      />
     </div>
   );
 };

@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { FONTS } from '../styles/fonts';
+import { SFXPlayer, type SfxEvent } from './SFXPlayer';
+import { engineConfig } from './config';
 import { getSpringPreset, computeKickOut } from './physics';
 import type { KineticWordStyle, ShadowDepth, SpringPresetName } from './types';
 
@@ -27,6 +29,8 @@ export interface KineticTextProps {
   kickDirection?: 1 | -1;
   floatInert?: boolean;
   wordGapClass?: string;
+  enableSfx?: boolean;
+  sfxVolume?: number;
 }
 
 const stripPunctuation = (word: string) =>
@@ -51,10 +55,39 @@ export const KineticText: React.FC<KineticTextProps> = ({
   kickDirection = 1,
   floatInert = false,
   wordGapClass = 'gap-x-6 gap-y-3',
+  enableSfx = true,
+  sfxVolume = 1,
 }) => {
-  const words = text.split(' ');
+  const words = useMemo(() => text.split(' '), [text]);
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+
+  const wordSfxEvents = useMemo<SfxEvent[]>(() => {
+    if (!enableSfx) return [];
+    const list: SfxEvent[] = [];
+    words.forEach((word, index) => {
+      const clean = stripPunctuation(word);
+      const isHighlighted = Boolean(highlights[word] ?? highlights[clean]);
+      const wordFrame = Math.max(0, startFrame + index * wordStagger);
+
+      if (variant === 'slam') {
+        list.push({
+          id: `kt-slam-${index}-${word}`,
+          frame: wordFrame,
+          sfxId: 'heavySlam',
+          volume: 0.8,
+        });
+      } else if (variant === 'pop' && isHighlighted) {
+        list.push({
+          id: `kt-pop-${index}-${word}`,
+          frame: wordFrame,
+          sfxId: 'lightPop',
+          volume: 0.62,
+        });
+      }
+    });
+    return list;
+  }, [words, highlights, startFrame, wordStagger, variant, enableSfx]);
 
   const kick =
     kickFrame !== undefined
@@ -72,17 +105,23 @@ export const KineticText: React.FC<KineticTextProps> = ({
   const inertRot = floatInert ? Math.cos(frame / 13) * 1.2 : 0;
 
   return (
-    <div
-      className={`flex flex-wrap ${wordGapClass} ${justifyClass} preserve-3d ${className}`}
-      style={{
-        fontFamily: FONTS[font],
-        transformStyle: 'preserve-3d',
-        transform: kick
-          ? `translate3d(${kick.x}px, ${kick.y + inertY}px, 0px) rotate(${kick.rotateZ + inertRot}deg) scale(${kick.scaleX}, ${kick.scaleY})`
-          : `translate3d(0px, ${inertY}px, 0px) rotate(${inertRot}deg)`,
-        opacity: kick ? kick.opacity : 1,
-      }}
-    >
+    <>
+      <SFXPlayer
+        events={wordSfxEvents}
+        enabled={enableSfx && engineConfig.audio.enableSfx}
+        masterVolume={sfxVolume * engineConfig.audio.sfxMasterVolume}
+      />
+      <div
+        className={`flex flex-wrap ${wordGapClass} ${justifyClass} preserve-3d ${className}`}
+        style={{
+          fontFamily: FONTS[font],
+          transformStyle: 'preserve-3d',
+          transform: kick
+            ? `translate3d(${kick.x}px, ${kick.y + inertY}px, 0px) rotate(${kick.rotateZ + inertRot}deg) scale(${kick.scaleX}, ${kick.scaleY})`
+            : `translate3d(0px, ${inertY}px, 0px) rotate(${inertRot}deg)`,
+          opacity: kick ? kick.opacity : 1,
+        }}
+      >
       {words.map((word, index) => {
         const clean = stripPunctuation(word);
         const highlight = highlights[word] ?? highlights[clean];
@@ -151,6 +190,7 @@ export const KineticText: React.FC<KineticTextProps> = ({
           </span>
         );
       })}
-    </div>
+      </div>
+    </>
   );
 };

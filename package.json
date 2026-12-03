@@ -8,6 +8,7 @@
     "build": "remotion bundle src/index.ts",
     "render": "node scripts/render.mjs CinematicEngine25D",
     "render:storyboard": "node scripts/render.mjs StoryboardEngine",
+    "sfx:generate": "node scripts/generate-sfx.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
