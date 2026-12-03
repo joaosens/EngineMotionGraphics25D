@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { ParallaxCursor } from '../../engine/ParallaxContainer';
+import { engineConfig, hexToRgba } from '../../engine/config';
 import { FONTS } from '../../styles/fonts';
 import type { WindowInteractiveProps } from './types';
 
@@ -71,12 +72,21 @@ export const TerminalWindow: React.FC<TerminalWindowProps> = ({
 
   return (
     <div
-      className={`relative rounded-2xl overflow-hidden bg-[#0d1117]/95 border transition-none flex flex-col select-none ${
-        isFocused
-          ? 'border-cyan-400/60 shadow-[0_24px_60px_rgba(0,0,0,0.85),0_0_32px_rgba(56,189,248,0.18)]'
-          : 'border-white/15 opacity-90 shadow-[0_18px_40px_rgba(0,0,0,0.75)]'
+      className={`relative rounded-2xl overflow-hidden border transition-none flex flex-col select-none ${
+        isFocused ? '' : 'opacity-90'
       } ${className}`}
-      style={{ width, height, fontFamily: FONTS.ui }}
+      style={{
+        width,
+        height,
+        fontFamily: FONTS.ui,
+        backgroundColor: hexToRgba(engineConfig.colors.windowBg, 0.96),
+        borderColor: isFocused
+          ? hexToRgba(engineConfig.colors.accent, 0.6)
+          : 'rgba(255,255,255,0.15)',
+        boxShadow: isFocused
+          ? `0 24px 60px rgba(0,0,0,0.85), 0 0 32px ${hexToRgba(engineConfig.colors.accent, 0.18)}`
+          : '0 18px 40px rgba(0,0,0,0.75)',
+      }}
     >
       {/* Barra de Título (UI Chrome em Inter) */}
       <div className="h-11 px-4 bg-[#161b22] border-b border-white/10 flex items-center justify-between shrink-0">

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { ParallaxCursor } from '../../engine/ParallaxContainer';
+import { engineConfig, hexToRgba } from '../../engine/config';
 import { FONTS } from '../../styles/fonts';
 import type { WindowInteractiveProps } from './types';
 
@@ -29,7 +30,7 @@ export const NewsArticleCard: React.FC<NewsArticleCardProps> = ({
   publishedAt = 'AGORA · WIRE',
   readTime = '3 MIN READ',
   summary = 'Arquiteturas determinísticas e agentes autônomos redefinem pipelines de vídeo e UI em tempo real.',
-  accentColor = '#32E6E2',
+  accentColor = engineConfig.colors.accent,
   isFocused = true,
   isLoading = false,
   isClicking = false,
@@ -45,20 +46,32 @@ export const NewsArticleCard: React.FC<NewsArticleCardProps> = ({
   const ctaPressed = isClicking && (clickTarget === 'article' || clickTarget === 'cta');
   const progressPct = isLoading ? 35 + ((frame * 4) % 60) : 0;
 
+  const alertColor = engineConfig.colors.alert;
+  const windowBgRgba = hexToRgba(engineConfig.colors.windowBg, 0.96);
+
   return (
     <article
-      className={`relative rounded-2xl overflow-hidden bg-[#07090f]/95 border flex flex-col select-none ${
-        isFocused
-          ? 'border-[#32E6E2]/55 shadow-[0_28px_70px_rgba(0,0,0,0.9),0_0_36px_rgba(50,230,226,0.16)]'
-          : 'border-white/15 opacity-90 shadow-[0_18px_42px_rgba(0,0,0,0.75)]'
+      className={`relative rounded-2xl overflow-hidden border flex flex-col select-none ${
+        isFocused ? '' : 'opacity-90'
       } ${className}`}
-      style={{ width, height, fontFamily: FONTS.ui }}
+      style={{
+        width,
+        height,
+        fontFamily: FONTS.ui,
+        backgroundColor: windowBgRgba,
+        borderColor: isFocused
+          ? hexToRgba(accentColor, 0.55)
+          : 'rgba(255,255,255,0.15)',
+        boxShadow: isFocused
+          ? `0 28px 70px rgba(0,0,0,0.9), 0 0 36px ${hexToRgba(accentColor, 0.16)}`
+          : '0 18px 42px rgba(0,0,0,0.75)',
+      }}
     >
       {/* Filete superior brutalista */}
       <div
         className="h-1.5 w-full shrink-0"
         style={{
-          background: `linear-gradient(90deg, ${accentColor} 0%, #F5A524 65%, transparent 100%)`,
+          background: `linear-gradient(90deg, ${accentColor} 0%, ${alertColor} 65%, transparent 100%)`,
         }}
       />
 
@@ -68,15 +81,22 @@ export const NewsArticleCard: React.FC<NewsArticleCardProps> = ({
           <span
             className="w-2.5 h-2.5 rounded-full"
             style={{
-              backgroundColor: '#32E6E2',
+              backgroundColor: accentColor,
               opacity: pulseAlpha,
-              boxShadow: '0 0 10px #32E6E2',
+              boxShadow: `0 0 10px ${accentColor}`,
             }}
           />
           <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-white">
             {source}
           </span>
-          <span className="px-2 py-0.5 rounded bg-[#F5A524]/15 border border-[#F5A524]/45 text-[10px] font-bold uppercase tracking-widest text-[#F5A524]">
+          <span
+            className="px-2 py-0.5 rounded border text-[10px] font-bold uppercase tracking-widest"
+            style={{
+              backgroundColor: hexToRgba(alertColor, 0.15),
+              borderColor: hexToRgba(alertColor, 0.45),
+              color: alertColor,
+            }}
+          >
             {category}
           </span>
         </div>
@@ -93,8 +113,8 @@ export const NewsArticleCard: React.FC<NewsArticleCardProps> = ({
       {isLoading && (
         <div className="h-[2px] w-full bg-white/5 shrink-0">
           <div
-            className="h-full bg-[#32E6E2]"
-            style={{ width: `${progressPct}%` }}
+            className="h-full"
+            style={{ width: `${progressPct}%`, backgroundColor: accentColor }}
           />
         </div>
       )}
@@ -148,22 +168,26 @@ export const NewsArticleCard: React.FC<NewsArticleCardProps> = ({
               {/* Núcleo Neural Pixel Art em Ciano Tech & Âmbar */}
               <rect x="24" y="6" width="16" height="16" fill="#0d1b2a" />
               <rect x="25" y="7" width="14" height="14" fill="#111827" />
-              <rect x="27" y="9" width="10" height="10" fill="#32E6E2" />
+              <rect x="27" y="9" width="10" height="10" fill={accentColor} />
               <rect x="29" y="11" width="6" height="6" fill="#05080f" />
-              <rect x="31" y="13" width="2" height="2" fill="#F5A524" />
+              <rect x="31" y="13" width="2" height="2" fill={alertColor} />
               {/* Conexões pixeladas */}
-              <rect x="12" y="13" width="12" height="2" fill="#32E6E2" />
-              <rect x="40" y="13" width="12" height="2" fill="#F5A524" />
-              <rect x="10" y="11" width="4" height="6" fill="#F5A524" />
-              <rect x="50" y="11" width="4" height="6" fill="#32E6E2" />
+              <rect x="12" y="13" width="12" height="2" fill={accentColor} />
+              <rect x="40" y="13" width="12" height="2" fill={alertColor} />
+              <rect x="10" y="11" width="4" height="6" fill={alertColor} />
+              <rect x="50" y="11" width="4" height="6" fill={accentColor} />
             </svg>
           )}
 
           {/* Overlay sutil + tag técnica */}
           <div className="absolute inset-0 bg-gradient-to-t from-[#07090f] via-transparent to-transparent" />
           <div
-            className="absolute bottom-3 left-3 px-2.5 py-1 rounded bg-black/80 border border-[#32E6E2]/50 text-[11px] font-bold text-[#32E6E2] tracking-widest uppercase"
-            style={{ fontFamily: FONTS.mono }}
+            className="absolute bottom-3 left-3 px-2.5 py-1 rounded bg-black/80 border text-[11px] font-bold tracking-widest uppercase"
+            style={{
+              fontFamily: FONTS.mono,
+              borderColor: hexToRgba(accentColor, 0.5),
+              color: accentColor,
+            }}
           >
             BREAKING · AI_ENGINE
           </div>
@@ -185,15 +209,27 @@ export const NewsArticleCard: React.FC<NewsArticleCardProps> = ({
             className="text-xs text-zinc-400 uppercase tracking-widest"
             style={{ fontFamily: FONTS.mono }}
           >
-            {readTime} · SENS WIRE
+            {readTime} · {engineConfig.branding.brandName}
           </span>
 
           <div
             className={`px-4 py-2 rounded-lg text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 border ${
-              ctaPressed
-                ? 'bg-[#F5A524] text-zinc-950 border-[#F5A524] scale-95 shadow-[0_0_24px_rgba(245,165,36,0.7)]'
-                : 'bg-[#32E6E2]/15 text-[#32E6E2] border-[#32E6E2]/50'
+              ctaPressed ? 'scale-95' : ''
             }`}
+            style={
+              ctaPressed
+                ? {
+                    backgroundColor: alertColor,
+                    color: '#09090b',
+                    borderColor: alertColor,
+                    boxShadow: `0 0 24px ${hexToRgba(alertColor, 0.7)}`,
+                  }
+                : {
+                    backgroundColor: hexToRgba(accentColor, 0.15),
+                    color: accentColor,
+                    borderColor: hexToRgba(accentColor, 0.5),
+                  }
+            }
           >
             <span>Ler análise</span>
             <span>→</span>

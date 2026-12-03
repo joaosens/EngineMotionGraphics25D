@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { random, useCurrentFrame } from 'remotion';
 import { FONTS } from '../styles/fonts';
+import { engineConfig } from './config';
 
 interface MatrixRainProps {
   columns?: number;
@@ -30,6 +31,10 @@ export const MatrixRain: React.FC<MatrixRainProps> = ({
       fontSize: 22 + Math.floor(random(`matrix-fs-${colIdx}`) * 10),
     }));
   }, [columns]);
+
+  if (!engineConfig.features.enableHeavyParticles) {
+    return null;
+  }
 
   return (
     <div

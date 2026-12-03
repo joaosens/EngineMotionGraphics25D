@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { random, useCurrentFrame } from 'remotion';
+import { engineConfig } from '../../engine/config';
 import { FONTS } from '../../styles/fonts';
 
 interface AsciiPatternBackgroundProps {
@@ -36,6 +37,10 @@ export const AsciiPatternBackground: React.FC<AsciiPatternBackgroundProps> = ({
       })
     );
   }, [cols, rows]);
+
+  if (!engineConfig.features.enableHeavyParticles) {
+    return null;
+  }
 
   return (
     <div

@@ -1,7 +1,7 @@
 import React from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { FONTS } from '../styles/fonts';
-import { SPRING_PRESETS } from './physics';
+import { getSpringPreset } from './physics';
 import type { WorkflowNodeSpec } from './types';
 
 export interface NodeConnection {
@@ -114,7 +114,7 @@ export const NodeFlowGraph: React.FC<NodeFlowGraphProps> = ({
         const pop = spring({
           frame: frame - node.enterFrame,
           fps,
-          config: SPRING_PRESETS.bouncyOvershoot,
+          config: getSpringPreset('bouncyOvershoot'),
         });
 
         const active = frame >= node.enterFrame;

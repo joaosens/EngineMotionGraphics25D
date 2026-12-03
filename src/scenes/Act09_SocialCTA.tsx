@@ -5,7 +5,8 @@ import { PixelAvatar } from '../assets/PixelAvatar';
 import { Camera25D, ParallaxLayer } from '../engine/Camera25D';
 import { SpatialLayer } from '../engine/SpatialLayer';
 import { VignetteOverlay } from '../engine/VignetteOverlay';
-import { SPRING_PRESETS, useInertFloat } from '../engine/physics';
+import { getSpringPreset, useInertFloat } from '../engine/physics';
+import { engineConfig, hexToRgba } from '../engine/config';
 import { FONTS } from '../styles/fonts';
 
 interface CommentItem {
@@ -19,9 +20,9 @@ interface CommentItem {
 
 const COMMENTS: CommentItem[] = [
   {
-    user: '@lucas.motion',
-    avatarBg: '#38bdf8',
-    text: 'SKILL 🔥 manda o arquivo agora!',
+    user: engineConfig.branding.handle,
+    avatarBg: engineConfig.colors.accent,
+    text: `${engineConfig.branding.ctaKeyword} 🔥 manda o arquivo agora!`,
     likes: '482',
     time: '2m',
     enterOffset: 16,
@@ -36,8 +37,8 @@ const COMMENTS: CommentItem[] = [
   },
   {
     user: '@dev_creator',
-    avatarBg: '#10b981',
-    text: 'SKILL — quero testar com o Mizak!',
+    avatarBg: engineConfig.colors.diffAdd,
+    text: `${engineConfig.branding.ctaKeyword} — quero testar com o ${engineConfig.branding.directorName}!`,
     likes: '164',
     time: 'agora',
     enterOffset: 32,
@@ -56,14 +57,14 @@ export const Act09_SocialCTA: React.FC = () => {
   const sheetSlide = spring({
     frame: frame - 4,
     fps,
-    config: SPRING_PRESETS.snappy,
+    config: getSpringPreset('snappy'),
   });
   const sheetY = interpolate(sheetSlide, [0, 1], [1150, 0]);
 
   const badgePop = spring({
     frame: frame - 42,
     fps,
-    config: SPRING_PRESETS.bouncyOvershoot,
+    config: getSpringPreset('bouncyOvershoot'),
   });
 
   const badgeFloat = useInertFloat({
@@ -98,30 +99,48 @@ export const Act09_SocialCTA: React.FC = () => {
             }}
           >
             <SpatialLayer shadow="extreme">
-              <div className="w-[880px] rounded-[34px] p-7 bg-gradient-to-r from-zinc-900 via-zinc-950 to-zinc-900 border-[3px] border-orange-500 shadow-[0_0_65px_rgba(249,115,22,0.45)] flex items-center justify-between gap-6">
+              <div
+                className="w-[880px] rounded-[34px] p-7 bg-gradient-to-r from-zinc-900 via-zinc-950 to-zinc-900 border-[3px] flex items-center justify-between gap-6"
+                style={{
+                  borderColor: engineConfig.colors.alert,
+                  boxShadow: `0 0 65px ${hexToRgba(engineConfig.colors.alert, 0.45)}`,
+                }}
+              >
                 <div className="flex items-center gap-6">
-                  <div className="w-24 h-24 rounded-2xl bg-orange-500/15 border border-orange-400/50 flex items-center justify-center">
+                  <div
+                    className="w-24 h-24 rounded-2xl border flex items-center justify-center"
+                    style={{
+                      backgroundColor: hexToRgba(engineConfig.colors.alert, 0.15),
+                      borderColor: hexToRgba(engineConfig.colors.alert, 0.5),
+                    }}
+                  >
                     <PixelAvatar size={74} mood="excited" shadowClass="" />
                   </div>
                   <div className="flex flex-col">
                     <span
-                      className="text-sm uppercase tracking-[0.26em] text-orange-400 font-bold"
-                      style={{ fontFamily: FONTS.mono }}
+                      className="text-sm uppercase tracking-[0.26em] font-bold"
+                      style={{
+                        fontFamily: FONTS.mono,
+                        color: engineConfig.colors.alert,
+                      }}
                     >
-                      ARQUIVO PRONTO
+                      ARQUIVO PRONTO · {engineConfig.branding.brandName}
                     </span>
                     <span
                       className="text-[48px] font-black text-white tracking-tight leading-none mt-1"
                       style={{ fontFamily: FONTS.mono }}
                     >
-                      SKILL.md - 50 KB
+                      {engineConfig.branding.ctaKeyword}.md - 50 KB
                     </span>
                   </div>
                 </div>
 
                 <div
-                  className="px-5 py-2.5 rounded-2xl bg-emerald-500 text-zinc-950 font-black text-2xl tracking-wide"
-                  style={{ fontFamily: FONTS.display }}
+                  className="px-5 py-2.5 rounded-2xl text-zinc-950 font-black text-2xl tracking-wide"
+                  style={{
+                    fontFamily: FONTS.display,
+                    backgroundColor: engineConfig.colors.diffAdd,
+                  }}
                 >
                   ENVIADO
                 </div>
@@ -153,7 +172,7 @@ export const Act09_SocialCTA: React.FC = () => {
                 const cPop = spring({
                   frame: frame - c.enterOffset,
                   fps,
-                  config: SPRING_PRESETS.elasticPop,
+                  config: getSpringPreset('elasticPop'),
                 });
                 const cY = interpolate(cPop, [0, 1], [40, 0]);
 
@@ -205,9 +224,16 @@ export const Act09_SocialCTA: React.FC = () => {
             {/* Campo simulado de input */}
             <div className="mt-2 rounded-full bg-zinc-800 border border-white/10 px-6 py-4 flex items-center justify-between">
               <span className="text-2xl text-zinc-400">
-                Comente <strong className="text-orange-400">&ldquo;SKILL&rdquo;</strong> para receber...
+                Comente{' '}
+                <strong style={{ color: engineConfig.colors.alert }}>
+                  &ldquo;{engineConfig.branding.ctaKeyword}&rdquo;
+                </strong>{' '}
+                para receber ({engineConfig.branding.handle})...
               </span>
-              <div className="px-5 py-2 rounded-full bg-orange-500 text-zinc-950 font-bold text-xl">
+              <div
+                className="px-5 py-2 rounded-full text-zinc-950 font-bold text-xl"
+                style={{ backgroundColor: engineConfig.colors.alert }}
+              >
                 Enviar
               </div>
             </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
+import { engineConfig, hexToRgba } from '../../engine/config';
 
 export type BackdropTheme = 'dracula' | 'cyber' | 'obsidian' | 'dark-tech';
 
@@ -32,9 +33,9 @@ const THEME_PALETTES: Record<
   },
   'dark-tech': {
     base: '#05070b',
-    orb1: 'rgba(50, 230, 226, 0.22)', // Ciano Tech #32E6E2
-    orb2: 'rgba(245, 165, 36, 0.16)', // Âmbar de Alerta #F5A524
-    orb3: 'rgba(50, 230, 226, 0.08)',
+    orb1: hexToRgba(engineConfig.colors.accent, 0.22),
+    orb2: hexToRgba(engineConfig.colors.alert, 0.16),
+    orb3: hexToRgba(engineConfig.colors.accent, 0.08),
   },
 };
 

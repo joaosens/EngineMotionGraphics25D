@@ -17,12 +17,15 @@
     ".agents/skills/cinematic-engine-25d/SKILL.md": "Skill oficial Antigravity replicando arquitetura, invariantes CSS 3D, janelas 2D, storyboard JSON e checklist visual da Engine 2.5D",
     "src/components/windows/CodeDiffWindow.tsx": "Janela Git Diff verde/vermelho em Fira Code com revelacao progressiva",
     "src/components/windows/NewsArticleCard.tsx": "Card Dark Tech de portal IA/Tech com suporte a thumbnail crisp-edges ou normal",
-    "src/components/windows/PromptInterface.tsx": "Interface chat Claude/Cursor com input arredondado e digitacao progressiva"
+    "src/components/windows/PromptInterface.tsx": "Interface chat Claude/Cursor com input arredondado e digitacao progressiva",
+    ".env.example": "Template de variaveis REMOTION_APP_* para identidade visual, branding, fisica e performance toggles",
+    "src/engine/config.ts": "Configuracao tipada com fallbacks, createEngineConfig, hexToRgba e syncEngineCssVariables"
   },
   "decisions": [
     "Engine 2.5D pura em DOM/CSS 3D (perspective 1000-1200px, preserve-3d, zero Three.js/WebGL), fisica deterministica por springs e seno/cosseno via useCurrentFrame(), Fira Code exclusiva para codigo e Inter para UI chrome.",
     "StoryboardBrain controlado por mock_storyboard.json + storyboardSchema.ts + StoryboardEngineRenderer com calculateMetadata dinamico no Root.tsx.",
-    "Identidade Dark Tech / Developer Brutalism (#32E6E2 Ciano Tech e #F5A524 Ambar de Alerta) com NewsArticleCard, PromptInterface, CodeDiffWindow e tema dark-tech integrados ao storyboardSchema e StoryboardEngineRenderer."
+    "Identidade Dark Tech / Developer Brutalism (#32E6E2 Ciano Tech e #F5A524 Ambar de Alerta) com NewsArticleCard, PromptInterface, CodeDiffWindow e tema dark-tech integrados ao storyboardSchema e StoryboardEngineRenderer.",
+    "Parametrizacao global via REMOTION_APP_* em .env.example e src/engine/config.ts (cores via style/CSS vars sem strings dinamicas no Tailwind JIT, branding/CTA, multiplicador de fisica de molas e toggle de particulas pesadas)."
   ],
-  "updatedAt": "2026-12-03T18:12:16.765Z"
+  "updatedAt": "2026-12-03T18:30:43.026Z"
 }

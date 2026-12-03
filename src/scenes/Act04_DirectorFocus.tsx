@@ -6,7 +6,8 @@ import { Camera25D, ParallaxLayer } from '../engine/Camera25D';
 import { KineticText } from '../engine/KineticText';
 import { SpatialLayer } from '../engine/SpatialLayer';
 import { VignetteOverlay } from '../engine/VignetteOverlay';
-import { SPRING_PRESETS, useInertFloat } from '../engine/physics';
+import { SPRING_PRESETS, getSpringPreset, useInertFloat } from '../engine/physics';
+import { engineConfig } from '../engine/config';
 import { FONTS } from '../styles/fonts';
 
 /**
@@ -122,40 +123,46 @@ export const Act04_DirectorFocus: React.FC = () => {
           </ParallaxLayer>
         )}
 
-        {/* Bloco 2 de Tipografia Lateral: O nome dele é MIZAK */}
-        {showSecondBlock && (
-          <ParallaxLayer depth={1.2} zOffset={130}>
-            <div className="absolute left-[490px] right-10 top-[560px] flex flex-col gap-5">
-              <div
-                className="text-2xl uppercase tracking-[0.28em] text-orange-400 font-bold"
-                style={{ fontFamily: FONTS.mono }}
-              >
-                // DIRECTOR_ID
+        {/* Bloco 2 de Tipografia Lateral: O nome dele é <DIRECTOR> */}
+        {showSecondBlock && (() => {
+          const director = engineConfig.branding.directorName;
+          return (
+            <ParallaxLayer depth={1.2} zOffset={130}>
+              <div className="absolute left-[490px] right-10 top-[560px] flex flex-col gap-5">
+                <div
+                  className="text-2xl uppercase tracking-[0.28em] font-bold"
+                  style={{
+                    fontFamily: FONTS.mono,
+                    color: engineConfig.colors.alert,
+                  }}
+                >
+                  // DIRECTOR_ID
+                </div>
+                <KineticText
+                  text={`O nome dele é ${director}`}
+                  startFrame={56}
+                  wordStagger={3}
+                  preset="bouncyOvershoot"
+                  variant="pop"
+                  align="left"
+                  font="display"
+                  shadow="extreme"
+                  className="text-[62px] font-black text-white leading-tight"
+                  highlights={{
+                    [director]: {
+                      color: '#fde047',
+                      font: 'impact',
+                      scaleBoost: 1.38,
+                      glow: true,
+                      glowColor: 'rgba(253, 224, 71, 0.85)',
+                      rotateOffset: -2,
+                    },
+                  }}
+                />
               </div>
-              <KineticText
-                text="O nome dele é MIZAK"
-                startFrame={56}
-                wordStagger={3}
-                preset="bouncyOvershoot"
-                variant="pop"
-                align="left"
-                font="display"
-                shadow="extreme"
-                className="text-[62px] font-black text-white leading-tight"
-                highlights={{
-                  MIZAK: {
-                    color: '#fde047',
-                    font: 'impact',
-                    scaleBoost: 1.38,
-                    glow: true,
-                    glowColor: 'rgba(253, 224, 71, 0.85)',
-                    rotateOffset: -2,
-                  },
-                }}
-              />
-            </div>
-          </ParallaxLayer>
-        )}
+            </ParallaxLayer>
+          );
+        })()}
       </Camera25D>
 
       <VignetteOverlay intensity={0.68} />

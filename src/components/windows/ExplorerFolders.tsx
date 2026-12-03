@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { ParallaxCursor } from '../../engine/ParallaxContainer';
+import { engineConfig, hexToRgba } from '../../engine/config';
 import { FONTS } from '../../styles/fonts';
 import type { WindowInteractiveProps } from './types';
 
@@ -96,12 +97,21 @@ export const ExplorerFolders: React.FC<ExplorerFoldersProps> = ({
 
   return (
     <div
-      className={`relative rounded-2xl overflow-hidden bg-[#12141c]/95 border flex flex-col select-none ${
-        isFocused
-          ? 'border-amber-400/55 shadow-[0_24px_60px_rgba(0,0,0,0.85),0_0_28px_rgba(245,158,11,0.14)]'
-          : 'border-white/15 opacity-92 shadow-[0_18px_40px_rgba(0,0,0,0.75)]'
+      className={`relative rounded-2xl overflow-hidden border flex flex-col select-none ${
+        isFocused ? '' : 'opacity-92'
       } ${className}`}
-      style={{ width, height, fontFamily: FONTS.ui }}
+      style={{
+        width,
+        height,
+        fontFamily: FONTS.ui,
+        backgroundColor: hexToRgba(engineConfig.colors.windowBg, 0.96),
+        borderColor: isFocused
+          ? hexToRgba(engineConfig.colors.alert, 0.55)
+          : 'rgba(255,255,255,0.15)',
+        boxShadow: isFocused
+          ? `0 24px 60px rgba(0,0,0,0.85), 0 0 28px ${hexToRgba(engineConfig.colors.alert, 0.16)}`
+          : '0 18px 40px rgba(0,0,0,0.75)',
+      }}
     >
       {/* Barra Superior */}
       <div className="h-11 px-4 bg-[#1a1d28] border-b border-white/10 flex items-center justify-between shrink-0">

@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --engine-accent: #32E6E2;
+  --engine-alert: #F5A524;
+  --engine-window-bg: #0b0e14;
+  --engine-diff-add: #10b981;
+  --engine-diff-remove: #ef4444;
+}
+
 @layer utilities {
   .rendering-pixelated {
     image-rendering: pixelated;

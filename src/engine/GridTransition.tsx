@@ -1,5 +1,6 @@
 import React from 'react';
 import { spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { getSpringPreset } from './physics';
 
 interface GridTransitionProps {
   delayStart?: number;
@@ -49,7 +50,7 @@ export const GridTransition: React.FC<GridTransitionProps> = ({
         const raw = spring({
           frame: frame - delayStart - diagonal,
           fps,
-          config: { damping: 20, stiffness: 200 },
+          config: getSpringPreset('gridCell'),
         });
 
         const scale = mode === 'out' ? 1 - raw : raw;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { FONTS } from '../styles/fonts';
-import { SPRING_PRESETS, computeKickOut } from './physics';
+import { getSpringPreset, computeKickOut } from './physics';
 import type { KineticWordStyle, ShadowDepth, SpringPresetName } from './types';
 
 const SHADOW_MAP: Record<ShadowDepth, string> = {
@@ -94,7 +94,7 @@ export const KineticText: React.FC<KineticTextProps> = ({
         const rawSpring = spring({
           frame: frame - startFrame - index * wordStagger,
           fps,
-          config: SPRING_PRESETS[wordPreset],
+          config: getSpringPreset(wordPreset),
         });
 
         const active = frame >= startFrame + index * wordStagger;

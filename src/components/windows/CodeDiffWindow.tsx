@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { ParallaxCursor } from '../../engine/ParallaxContainer';
+import { engineConfig, hexToRgba } from '../../engine/config';
 import { FONTS } from '../../styles/fonts';
 import type { WindowInteractiveProps } from './types';
 
@@ -62,15 +63,29 @@ export const CodeDiffWindow: React.FC<CodeDiffWindowProps> = ({
     Math.floor((frame - revealStartFrame) / framesPerLine) + 1
   );
   const stagePressed = isClicking && clickTarget === 'stage';
+  const accent = engineConfig.colors.accent;
+  const alert = engineConfig.colors.alert;
+  const diffAdd = engineConfig.colors.diffAdd;
+  const diffRemove = engineConfig.colors.diffRemove;
+  const windowBgRgba = hexToRgba(engineConfig.colors.windowBg, 0.96);
 
   return (
     <div
-      className={`relative rounded-2xl overflow-hidden bg-[#0b0e14]/95 border flex flex-col select-none ${
-        isFocused
-          ? 'border-[#32E6E2]/55 shadow-[0_28px_72px_rgba(0,0,0,0.9),0_0_34px_rgba(50,230,226,0.16)]'
-          : 'border-white/15 opacity-90 shadow-[0_18px_42px_rgba(0,0,0,0.75)]'
+      className={`relative rounded-2xl overflow-hidden border flex flex-col select-none ${
+        isFocused ? '' : 'opacity-90'
       } ${className}`}
-      style={{ width, height, fontFamily: FONTS.ui }}
+      style={{
+        width,
+        height,
+        fontFamily: FONTS.ui,
+        backgroundColor: windowBgRgba,
+        borderColor: isFocused
+          ? hexToRgba(accent, 0.55)
+          : 'rgba(255,255,255,0.15)',
+        boxShadow: isFocused
+          ? `0 28px 72px rgba(0,0,0,0.9), 0 0 34px ${hexToRgba(accent, 0.16)}`
+          : '0 18px 42px rgba(0,0,0,0.75)',
+      }}
     >
       {/* Header do Diff */}
       <div className="h-12 px-5 bg-[#101520] border-b border-white/10 flex items-center justify-between shrink-0">
@@ -80,21 +95,39 @@ export const CodeDiffWindow: React.FC<CodeDiffWindowProps> = ({
             <span className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
             <span className="w-3 h-3 rounded-full bg-[#27c93f]" />
           </div>
-          <span className="px-2 py-0.5 rounded bg-[#F5A524]/15 border border-[#F5A524]/45 text-[10px] font-bold uppercase tracking-widest text-[#F5A524]">
+          <span
+            className="px-2 py-0.5 rounded border text-[10px] font-bold uppercase tracking-widest"
+            style={{
+              backgroundColor: hexToRgba(alert, 0.15),
+              borderColor: hexToRgba(alert, 0.45),
+              color: alert,
+            }}
+          >
             GIT DIFF
           </span>
           <span className="text-xs font-semibold text-zinc-200">{filePath}</span>
         </div>
 
         <div className="flex items-center gap-3 text-xs font-bold">
-          <span className="text-emerald-400">+{addedLines.length}</span>
-          <span className="text-red-400">-{removedLines.length}</span>
+          <span style={{ color: diffAdd }}>+{addedLines.length}</span>
+          <span style={{ color: diffRemove }}>-{removedLines.length}</span>
           <span
             className={`px-2.5 py-1 rounded border text-[11px] ${
-              stagePressed
-                ? 'bg-[#32E6E2] text-zinc-950 border-[#32E6E2] scale-95'
-                : 'bg-white/5 text-zinc-300 border-white/15'
+              stagePressed ? 'scale-95' : ''
             }`}
+            style={
+              stagePressed
+                ? {
+                    backgroundColor: accent,
+                    color: '#09090b',
+                    borderColor: accent,
+                  }
+                : {
+                    backgroundColor: 'rgba(255,255,255,0.05)',
+                    color: '#d4d4d8',
+                    borderColor: 'rgba(255,255,255,0.15)',
+                  }
+            }
           >
             {isLoading ? 'Syncing...' : 'Stage Hunk'}
           </span>
@@ -103,8 +136,8 @@ export const CodeDiffWindow: React.FC<CodeDiffWindowProps> = ({
 
       {/* Hunk Header */}
       <div
-        className="px-5 py-2 bg-[#0e1420] border-b border-white/5 text-xs text-[#32E6E2]/80"
-        style={{ fontFamily: FONTS.code }}
+        className="px-5 py-2 bg-[#0e1420] border-b border-white/5 text-xs"
+        style={{ fontFamily: FONTS.code, color: hexToRgba(accent, 0.85) }}
       >
         @@ -12,{contextLines.length + removedLines.length} +12,{contextLines.length + addedLines.length} @@
       </div>
@@ -116,29 +149,41 @@ export const CodeDiffWindow: React.FC<CodeDiffWindowProps> = ({
       >
         {diffRows.map((row, idx) => {
           const isVisible = idx < visibleCount;
-          const rowClasses =
+          const rowStyle: React.CSSProperties =
             row.kind === 'added'
-              ? 'bg-emerald-500/15 border-l-4 border-emerald-400 text-emerald-100'
+              ? {
+                  opacity: isVisible ? 1 : 0.08,
+                  backgroundColor: hexToRgba(diffAdd, 0.16),
+                  borderLeft: `4px solid ${diffAdd}`,
+                  color: '#d1fae5',
+                }
               : row.kind === 'removed'
-                ? 'bg-red-500/15 border-l-4 border-red-500 text-red-100'
-                : 'border-l-4 border-transparent text-zinc-400';
+                ? {
+                    opacity: isVisible ? 1 : 0.08,
+                    backgroundColor: hexToRgba(diffRemove, 0.16),
+                    borderLeft: `4px solid ${diffRemove}`,
+                    color: '#fee2e2',
+                  }
+                : {
+                    opacity: isVisible ? 1 : 0.08,
+                    borderLeft: '4px solid transparent',
+                    color: '#a1a1aa',
+                  };
 
           const sign =
             row.kind === 'added' ? '+' : row.kind === 'removed' ? '-' : ' ';
           const signColor =
             row.kind === 'added'
-              ? 'text-emerald-400'
+              ? diffAdd
               : row.kind === 'removed'
-                ? 'text-red-400'
-                : 'text-zinc-600';
+                ? diffRemove
+                : '#52525b';
 
           return (
             <div
               key={idx}
-              className={`px-4 py-1.5 flex items-center text-[14px] leading-snug ${rowClasses}`}
-              style={{
-                opacity: isVisible ? 1 : 0.08,
-              }}
+              className="px-4 py-1.5 flex items-center text-[14px] leading-snug"
+              style={rowStyle}
             >
               <span className="w-7 text-right pr-2 text-xs text-zinc-600 select-none shrink-0">
                 {row.oldNum}
@@ -146,7 +191,10 @@ export const CodeDiffWindow: React.FC<CodeDiffWindowProps> = ({
               <span className="w-7 text-right pr-3 text-xs text-zinc-600 select-none shrink-0">
                 {row.newNum}
               </span>
-              <span className={`w-5 font-bold select-none shrink-0 ${signColor}`}>
+              <span
+                className="w-5 font-bold select-none shrink-0"
+                style={{ color: signColor }}
+              >
                 {sign}
               </span>
               <span className="whitespace-pre truncate">{row.text}</span>
@@ -158,7 +206,9 @@ export const CodeDiffWindow: React.FC<CodeDiffWindowProps> = ({
       {/* Statusbar */}
       <div className="h-8 px-5 bg-[#080a0f] border-t border-white/10 flex items-center justify-between text-[11px] text-zinc-400 shrink-0">
         <span>Working Tree · main</span>
-        <span className="text-[#32E6E2] font-semibold">Fira Code · UTF-8</span>
+        <span className="font-semibold" style={{ color: accent }}>
+          Fira Code · UTF-8
+        </span>
       </div>
 
       {cursorPosition && (

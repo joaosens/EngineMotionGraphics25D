@@ -21,7 +21,8 @@ import mockStoryboardJson from '../data/mock_storyboard.json';
 import { GridTransition } from '../engine/GridTransition';
 import { KineticText } from '../engine/KineticText';
 import { ParallaxContainer, ParallaxItem } from '../engine/ParallaxContainer';
-import { SPRING_PRESETS } from '../engine/physics';
+import { getSpringPreset } from '../engine/physics';
+import { engineConfig } from '../engine/config';
 import {
   type StoryboardConfig,
   type StoryboardScene,
@@ -58,7 +59,7 @@ const StoryboardSceneRenderer: React.FC<{
   const uiEnter = spring({
     frame: frame - 4,
     fps,
-    config: SPRING_PRESETS.elasticPop,
+    config: getSpringPreset('elasticPop'),
   });
 
   const states = scene.ui.states ?? {};
@@ -179,7 +180,7 @@ const StoryboardSceneRenderer: React.FC<{
         return (
           <NewsArticleCard
             title={states.title ?? 'Agentes autônomos já renderizam vídeo 2.5D via JSON'}
-            source={states.source ?? 'SENS WIRE'}
+            source={states.source ?? `${engineConfig.branding.brandName} WIRE`}
             thumbnailImage={states.thumbnailImage}
             isPixelArt={states.isPixelArt ?? true}
             category={states.category}
@@ -366,7 +367,9 @@ export const StoryboardEngineRenderer: React.FC<StoryboardRendererProps> = ({
           style={{ fontFamily: FONTS.mono }}
         >
           <span>
-            <strong className="text-[#32E6E2]">{currentSegment.scene.name}</strong>{' '}
+            <strong style={{ color: engineConfig.colors.accent }}>
+              {currentSegment.scene.name}
+            </strong>{' '}
             · UI: {resolveUiType(currentSegment.scene.ui)}
           </span>
           <span>

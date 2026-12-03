@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { ParallaxCursor } from '../../engine/ParallaxContainer';
+import { engineConfig, hexToRgba } from '../../engine/config';
 import { FONTS } from '../../styles/fonts';
 import type { WindowInteractiveProps } from './types';
 
@@ -50,21 +51,42 @@ export const PromptInterface: React.FC<PromptInterfaceProps> = ({
 
   const sendPressed = isClicking && (clickTarget === 'send' || clickTarget === 'cta');
   const spinDeg = (frame * 16) % 360;
+  const accent = engineConfig.colors.accent;
+  const alert = engineConfig.colors.alert;
+  const windowBgRgba = hexToRgba(engineConfig.colors.windowBg, 0.96);
 
   return (
     <div
-      className={`relative rounded-2xl overflow-hidden bg-[#090b11]/95 border flex flex-col select-none ${
-        isFocused
-          ? 'border-[#32E6E2]/55 shadow-[0_28px_72px_rgba(0,0,0,0.9),0_0_38px_rgba(50,230,226,0.18)]'
-          : 'border-white/15 opacity-90 shadow-[0_18px_42px_rgba(0,0,0,0.75)]'
+      className={`relative rounded-2xl overflow-hidden border flex flex-col select-none ${
+        isFocused ? '' : 'opacity-90'
       } ${className}`}
-      style={{ width, height, fontFamily: FONTS.ui }}
+      style={{
+        width,
+        height,
+        fontFamily: FONTS.ui,
+        backgroundColor: windowBgRgba,
+        borderColor: isFocused
+          ? hexToRgba(accent, 0.55)
+          : 'rgba(255,255,255,0.15)',
+        boxShadow: isFocused
+          ? `0 28px 72px rgba(0,0,0,0.9), 0 0 38px ${hexToRgba(accent, 0.18)}`
+          : '0 18px 42px rgba(0,0,0,0.75)',
+      }}
     >
       {/* Header Dark Tech */}
       <div className="h-12 px-5 bg-[#0e121b] border-b border-white/10 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-7 h-7 rounded-lg bg-[#32E6E2]/15 border border-[#32E6E2]/50 flex items-center justify-center">
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#32E6E2]" />
+          <div
+            className="w-7 h-7 rounded-lg border flex items-center justify-center"
+            style={{
+              backgroundColor: hexToRgba(accent, 0.15),
+              borderColor: hexToRgba(accent, 0.5),
+            }}
+          >
+            <span
+              className="w-2.5 h-2.5 rounded-sm"
+              style={{ backgroundColor: accent }}
+            />
           </div>
           <div className="flex flex-col">
             <span className="text-xs font-extrabold text-white tracking-wide">
@@ -75,7 +97,14 @@ export const PromptInterface: React.FC<PromptInterfaceProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-2.5 py-0.5 rounded-full bg-[#F5A524]/15 border border-[#F5A524]/45 text-[10px] font-bold text-[#F5A524] uppercase tracking-wider">
+          <span
+            className="px-2.5 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wider"
+            style={{
+              backgroundColor: hexToRgba(alert, 0.15),
+              borderColor: hexToRgba(alert, 0.45),
+              color: alert,
+            }}
+          >
             AUTONOMOUS
           </span>
         </div>
@@ -92,8 +121,8 @@ export const PromptInterface: React.FC<PromptInterfaceProps> = ({
             {contextChips.map((chip) => (
               <span
                 key={chip}
-                className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-xs text-[#32E6E2]"
-                style={{ fontFamily: FONTS.code }}
+                className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-xs"
+                style={{ fontFamily: FONTS.code, color: accent }}
               >
                 @{chip}
               </span>
@@ -103,14 +132,23 @@ export const PromptInterface: React.FC<PromptInterfaceProps> = ({
           {/* Bolha do Agente / Status */}
           <div className="p-4 rounded-xl bg-[#0e131e] border border-white/10 flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[#32E6E2]">
+              <span
+                className="text-[11px] font-bold uppercase tracking-widest"
+                style={{ color: accent }}
+              >
                 AI Director · Response
               </span>
               {isLoading && (
-                <span className="flex items-center gap-1.5 text-[11px] text-[#F5A524] font-semibold">
+                <span
+                  className="flex items-center gap-1.5 text-[11px] font-semibold"
+                  style={{ color: alert }}
+                >
                   <span
-                    className="inline-block w-3 h-3 rounded-full border-2 border-[#F5A524] border-t-transparent"
-                    style={{ transform: `rotate(${spinDeg}deg)` }}
+                    className="inline-block w-3 h-3 rounded-full border-2 border-t-transparent"
+                    style={{
+                      borderColor: `${alert} ${alert} ${alert} transparent`,
+                      transform: `rotate(${spinDeg}deg)`,
+                    }}
                   />
                   <span>Gerando cena 2.5D...</span>
                 </span>
@@ -126,7 +164,10 @@ export const PromptInterface: React.FC<PromptInterfaceProps> = ({
         </div>
 
         {/* Área de Input Arredondada na Parte Inferior */}
-        <div className="rounded-2xl bg-[#0f1420] border border-[#32E6E2]/45 p-4 shadow-[inset_0_2px_12px_rgba(0,0,0,0.6)] flex items-end justify-between gap-4">
+        <div
+          className="rounded-2xl bg-[#0f1420] border p-4 shadow-[inset_0_2px_12px_rgba(0,0,0,0.6)] flex items-end justify-between gap-4"
+          style={{ borderColor: hexToRgba(accent, 0.45) }}
+        >
           <div className="flex-1 min-h-[68px] flex flex-col justify-between">
             <span className="text-[10px] uppercase tracking-[0.22em] text-zinc-500 font-semibold mb-1">
               PROMPT INPUT
@@ -134,7 +175,13 @@ export const PromptInterface: React.FC<PromptInterfaceProps> = ({
             <div className="text-[17px] text-white font-medium leading-snug">
               {revealedPrompt}
               {caretOn && (
-                <span className="inline-block w-[3px] h-5 bg-[#32E6E2] ml-1 align-middle shadow-[0_0_8px_#32E6E2]" />
+                <span
+                  className="inline-block w-[3px] h-5 ml-1 align-middle"
+                  style={{
+                    backgroundColor: accent,
+                    boxShadow: `0 0 8px ${accent}`,
+                  }}
+                />
               )}
             </div>
           </div>
@@ -142,10 +189,15 @@ export const PromptInterface: React.FC<PromptInterfaceProps> = ({
           <button
             type="button"
             className={`px-4 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider shrink-0 flex items-center gap-2 ${
-              sendPressed
-                ? 'bg-[#F5A524] text-zinc-950 scale-95 shadow-[0_0_24px_rgba(245,165,36,0.75)]'
-                : 'bg-[#32E6E2] text-zinc-950 shadow-[0_6px_18px_rgba(50,230,226,0.35)]'
+              sendPressed ? 'scale-95' : ''
             }`}
+            style={{
+              backgroundColor: sendPressed ? alert : accent,
+              color: '#09090b',
+              boxShadow: sendPressed
+                ? `0 0 24px ${hexToRgba(alert, 0.75)}`
+                : `0 6px 18px ${hexToRgba(accent, 0.35)}`,
+            }}
           >
             <span>{isLoading ? 'Running' : 'Enviar'}</span>
             <span>↵</span>

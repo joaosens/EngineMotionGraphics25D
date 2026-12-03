@@ -1,5 +1,6 @@
 import React from 'react';
 import { ParallaxItem } from '../../engine/ParallaxContainer';
+import { engineConfig } from '../../engine/config';
 import { AsciiPatternBackground } from './AsciiPatternBackground';
 import {
   DarkAtmosphereBackground,
@@ -21,7 +22,11 @@ const DEFAULT_TINTS: Record<BackdropTheme, { grid: string; secondary: string; as
   dracula: { grid: '#bd93f9', secondary: '#8be9fd', ascii: '#8be9fd' },
   cyber: { grid: '#00ff9d', secondary: '#06b6d4', ascii: '#38bdf8' },
   obsidian: { grid: '#f97316', secondary: '#6366f1', ascii: '#cbd5e1' },
-  'dark-tech': { grid: '#32E6E2', secondary: '#F5A524', ascii: '#32E6E2' },
+  'dark-tech': {
+    grid: engineConfig.colors.accent,
+    secondary: engineConfig.colors.alert,
+    ascii: engineConfig.colors.accent,
+  },
 };
 
 /**

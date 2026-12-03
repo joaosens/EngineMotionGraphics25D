@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { interpolate, random, useCurrentFrame } from 'remotion';
+import { engineConfig } from '../engine/config';
 
 /**
  * Estética "Bliss" do Windows XP: céu azul vibrante, nuvens em drift,
@@ -94,7 +95,8 @@ export const OrangeRadialVoidBg: React.FC = () => {
       }}
     >
       {/* Partículas ambientais sutis */}
-      {Array.from({ length: 16 }).map((_, idx) => {
+      {engineConfig.features.enableHeavyParticles &&
+        Array.from({ length: 16 }).map((_, idx) => {
         const px = random(`ov-x-${idx}`) * 1080;
         const py = (random(`ov-y-${idx}`) * 1920 + frame * (0.6 + (idx % 3) * 0.4)) % 1920;
         const size = 4 + (idx % 4) * 3;
@@ -178,7 +180,8 @@ export const BokehWoodBg: React.FC<{ tableTopPct?: number }> = ({
       />
 
       {/* Bokeh de Luzes Amarelas */}
-      {bokehLights.map((b, i) => {
+      {engineConfig.features.enableHeavyParticles &&
+        bokehLights.map((b, i) => {
         const driftY = Math.sin((frame * b.speed) / 18 + i) * 18;
         const driftX = Math.cos((frame * b.speed) / 24 + i) * 14;
         return (
@@ -314,7 +317,8 @@ export const DeepSpaceBg: React.FC<{ zoomOutStart?: number }> = ({
         />
 
         {/* Estrelas determinísticas com cintilação */}
-        {stars.map((s, i) => {
+        {engineConfig.features.enableHeavyParticles &&
+          stars.map((s, i) => {
           const twinkle = 0.45 + 0.55 * Math.abs(Math.sin((frame + s.phase) / 14));
           return (
             <div

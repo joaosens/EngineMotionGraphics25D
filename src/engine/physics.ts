@@ -1,4 +1,5 @@
-import { spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { spring, useCurrentFrame, useVideoConfig, type SpringConfig } from 'remotion';
+import { engineConfig } from './config';
 import type { SpringConfigMap, SpringPresetName } from './types';
 
 export const SPRING_PRESETS: SpringConfigMap = {
@@ -9,6 +10,31 @@ export const SPRING_PRESETS: SpringConfigMap = {
   smoothPan: { damping: 24, stiffness: 90, mass: 1.1 },
   gridCell: { damping: 20, stiffness: 200, mass: 0.7 },
 };
+
+/**
+ * Escala uma configuração de mola pela velocidade global (REMOTION_APP_SPRING_SPEED),
+ * preservando o fator de amortecimento enquanto acelera ou suaviza a engine inteira.
+ */
+export const scaleSpringConfig = (
+  base: Partial<SpringConfig>,
+  speedMultiplier: number = engineConfig.physics.springSpeed
+): Partial<SpringConfig> => {
+  if (speedMultiplier === 1) return base;
+  const sqrtSpeed = Math.sqrt(speedMultiplier);
+  return {
+    ...base,
+    stiffness:
+      base.stiffness !== undefined ? base.stiffness * speedMultiplier : undefined,
+    mass: base.mass !== undefined ? base.mass / sqrtSpeed : undefined,
+    damping: base.damping !== undefined ? base.damping * sqrtSpeed : undefined,
+  };
+};
+
+export const getSpringPreset = (
+  preset: SpringPresetName,
+  speedMultiplier?: number
+): Partial<SpringConfig> =>
+  scaleSpringConfig(SPRING_PRESETS[preset], speedMultiplier);
 
 export const usePresetSpring = (
   delayFrames: number,
@@ -21,7 +47,7 @@ export const usePresetSpring = (
   return spring({
     frame: frame - delayFrames,
     fps,
-    config: SPRING_PRESETS[preset],
+    config: getSpringPreset(preset),
     durationInFrames,
   });
 };
@@ -167,7 +193,7 @@ export const computeKickOut = ({
   const kickProgress = spring({
     frame: frame - kickFrame,
     fps,
-    config: { damping: 16, stiffness: 140, mass: 0.6 },
+    config: scaleSpringConfig({ damping: 16, stiffness: 140, mass: 0.6 }),
   });
 
   const elapsed = frame - kickFrame;

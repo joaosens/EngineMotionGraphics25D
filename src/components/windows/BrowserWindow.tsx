@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { ParallaxCursor } from '../../engine/ParallaxContainer';
+import { engineConfig, hexToRgba } from '../../engine/config';
 import { FONTS } from '../../styles/fonts';
 import type { WindowInteractiveProps } from './types';
 
@@ -53,12 +54,21 @@ export const BrowserWindow: React.FC<BrowserWindowProps> = ({
 
   return (
     <div
-      className={`relative rounded-2xl overflow-hidden bg-[#11131a]/95 border flex flex-col select-none ${
-        isFocused
-          ? 'border-indigo-400/60 shadow-[0_24px_65px_rgba(0,0,0,0.85),0_0_30px_rgba(99,102,241,0.18)]'
-          : 'border-white/15 opacity-92 shadow-[0_18px_42px_rgba(0,0,0,0.75)]'
+      className={`relative rounded-2xl overflow-hidden border flex flex-col select-none ${
+        isFocused ? '' : 'opacity-92'
       } ${className}`}
-      style={{ width, height, fontFamily: FONTS.ui }}
+      style={{
+        width,
+        height,
+        fontFamily: FONTS.ui,
+        backgroundColor: hexToRgba(engineConfig.colors.windowBg, 0.96),
+        borderColor: isFocused
+          ? hexToRgba(engineConfig.colors.accent, 0.6)
+          : 'rgba(255,255,255,0.15)',
+        boxShadow: isFocused
+          ? `0 24px 65px rgba(0,0,0,0.85), 0 0 30px ${hexToRgba(engineConfig.colors.accent, 0.18)}`
+          : '0 18px 42px rgba(0,0,0,0.75)',
+      }}
     >
       {/* Abas do Browser */}
       <div className="h-10 px-4 pt-2 bg-[#0b0d13] flex items-center gap-3 shrink-0">

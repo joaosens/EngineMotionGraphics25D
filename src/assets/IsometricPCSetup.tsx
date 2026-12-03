@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { IsometricBox } from '../engine/IsometricStage';
+import { engineConfig } from '../engine/config';
 import { FONTS } from '../styles/fonts';
 
 export const SKILL_EDITOR_LINES = [
@@ -8,7 +9,11 @@ export const SKILL_EDITOR_LINES = [
   { num: '02', text: 'name: cinematic-director', color: '#38bdf8' },
   { num: '03', text: 'fps: 30 | aspect: 9:16', color: '#a78bfa' },
   { num: '04', text: '---', color: '#64748b' },
-  { num: '05', text: '# SKILL.md — MIZAK', color: '#f97316' },
+  {
+    num: '05',
+    text: `# SKILL.md — ${engineConfig.branding.directorName}`,
+    color: engineConfig.colors.alert,
+  },
   { num: '06', text: '## 1. Camera 2.5D', color: '#facc15' },
   { num: '07', text: 'perspective: 1200px', color: '#4ade80' },
   { num: '08', text: 'springs: { damping: 12 }', color: '#4ade80' },
