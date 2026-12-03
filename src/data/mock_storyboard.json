@@ -1,0 +1,223 @@
+{
+  "title": "Sens Labs — Storyboard Lab 2.5D",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "perspective": 1000,
+  "scenes": [
+    {
+      "id": "scene-01-hook",
+      "name": "01 · Gancho 2.5D",
+      "durationInSeconds": 3.0,
+      "backdrop": {
+        "theme": "obsidian",
+        "showDarkGradient": true,
+        "showSciFiGrid": true,
+        "showAsciiPattern": false,
+        "zDepth": -780
+      },
+      "camera": {
+        "from": { "cameraX": -25, "cameraY": 15, "cameraZ": 0, "tiltX": 2, "tiltY": -4, "zoom": 0.96 },
+        "to": { "cameraX": 18, "cameraY": -12, "cameraZ": 40, "tiltX": -1, "tiltY": 3, "zoom": 1.06 }
+      },
+      "text": {
+        "badge": "SENS LABS // STORYBOARD BRAIN",
+        "headline": "Engine 2.5D Dinâmica",
+        "startFrame": 6,
+        "variant": "pop",
+        "font": "display",
+        "position": "top",
+        "highlights": {
+          "2.5D": { "color": "#f97316", "scaleBoost": 1.18, "glow": true, "glowColor": "rgba(249,115,22,0.75)" },
+          "Dinâmica": { "color": "#fde047", "scaleBoost": 1.12, "glow": true, "glowColor": "rgba(253,224,71,0.65)" }
+        }
+      },
+      "ui": {
+        "component": "AppleMonitor",
+        "placement": { "x": 0, "y": 540, "z": 70, "rotateX": 2, "rotateY": -4, "rotateZ": 0, "scale": 1 },
+        "states": {
+          "screenText": "JSON → VÍDEO"
+        }
+      },
+      "transitionOut": "grid-orange"
+    },
+    {
+      "id": "scene-02-explorer",
+      "name": "02 · Explorer & Seleção",
+      "durationInSeconds": 3.5,
+      "backdrop": {
+        "theme": "dracula",
+        "showDarkGradient": true,
+        "showSciFiGrid": true,
+        "showAsciiPattern": true,
+        "zDepth": -780
+      },
+      "camera": {
+        "from": { "cameraX": 25, "cameraY": -15, "cameraZ": 0, "tiltX": -2, "tiltY": 5, "zoom": 0.98 },
+        "to": { "cameraX": -18, "cameraY": 8, "cameraZ": 25, "tiltX": 1.5, "tiltY": -3, "zoom": 1.04 }
+      },
+      "text": {
+        "badge": "MODULAR_ARCHITECTURE",
+        "headline": "Organize tudo em módulos",
+        "startFrame": 6,
+        "variant": "slideUp",
+        "font": "display",
+        "position": "top",
+        "highlights": {
+          "módulos": { "color": "#bd93f9", "scaleBoost": 1.16, "glow": true, "glowColor": "rgba(189,147,249,0.7)" }
+        }
+      },
+      "ui": {
+        "component": "ExplorerFolders",
+        "placement": { "x": 0, "y": 580, "z": 55, "rotateX": 1, "rotateY": 5, "rotateZ": -1, "scale": 1.12 },
+        "states": {
+          "title": "Explorer — cinematic-engine",
+          "selectedId": "scenes",
+          "hoveredId": "scenes",
+          "isFocused": true,
+          "clickStartFrame": 42,
+          "clickDuration": 18,
+          "clickTarget": "scenes",
+          "loadingStartFrame": 52,
+          "cursorState": "pointer",
+          "cursorStart": { "x": 180, "y": 110 },
+          "cursorEnd": { "x": 540, "y": 150 }
+        }
+      },
+      "transitionOut": "cut"
+    },
+    {
+      "id": "scene-03-vscode",
+      "name": "03 · IDE VS Code Dracula",
+      "durationInSeconds": 4.0,
+      "backdrop": {
+        "theme": "dracula",
+        "showDarkGradient": true,
+        "showSciFiGrid": true,
+        "showAsciiPattern": true,
+        "zDepth": -780
+      },
+      "camera": {
+        "from": { "cameraX": -28, "cameraY": 12, "cameraZ": 0, "tiltX": 2.5, "tiltY": -5, "zoom": 0.96 },
+        "to": { "cameraX": 14, "cameraY": -10, "cameraZ": 35, "tiltX": -1.5, "tiltY": 2.5, "zoom": 1.05 }
+      },
+      "text": {
+        "badge": "DRACULA THEME · FIRA CODE",
+        "headline": "Código puro em React + Tailwind",
+        "startFrame": 6,
+        "variant": "pop",
+        "font": "display",
+        "position": "top",
+        "highlights": {
+          "React": { "color": "#8be9fd", "scaleBoost": 1.12, "glow": true, "glowColor": "rgba(139,233,253,0.65)" },
+          "Tailwind": { "color": "#ff79c6", "scaleBoost": 1.14, "glow": true, "glowColor": "rgba(255,121,198,0.65)" }
+        }
+      },
+      "ui": {
+        "component": "VSCodeDracula",
+        "placement": { "x": 0, "y": 580, "z": 95, "rotateX": -1.5, "rotateY": -4, "rotateZ": 0.8, "scale": 1.04 },
+        "states": {
+          "activeFile": "ParallaxContainer.tsx",
+          "isFocused": true,
+          "clickStartFrame": 70,
+          "clickDuration": 16,
+          "clickTarget": "run-btn",
+          "loadingStartFrame": 74,
+          "cursorState": "pointer",
+          "cursorStart": { "x": 480, "y": 240 },
+          "cursorEnd": { "x": 795, "y": 20 }
+        }
+      },
+      "transitionOut": "cut"
+    },
+    {
+      "id": "scene-04-terminal",
+      "name": "04 · Pipeline Terminal",
+      "durationInSeconds": 3.5,
+      "backdrop": {
+        "theme": "cyber",
+        "showDarkGradient": true,
+        "showSciFiGrid": true,
+        "showAsciiPattern": true,
+        "zDepth": -780
+      },
+      "camera": {
+        "from": { "cameraX": 22, "cameraY": 20, "cameraZ": 0, "tiltX": -2, "tiltY": 4, "zoom": 0.98 },
+        "to": { "cameraX": -15, "cameraY": -15, "cameraZ": 45, "tiltX": 2, "tiltY": -3, "zoom": 1.07 }
+      },
+      "text": {
+        "badge": "DETERMINISTIC_BUILD",
+        "headline": "Renderização determinística em 30fps",
+        "startFrame": 5,
+        "variant": "slam",
+        "font": "display",
+        "position": "top",
+        "highlights": {
+          "30fps": { "color": "#00ff9d", "font": "mono", "scaleBoost": 1.2, "glow": true, "glowColor": "rgba(0,255,157,0.75)" }
+        }
+      },
+      "ui": {
+        "component": "TerminalWindow",
+        "placement": { "x": 0, "y": 640, "z": 120, "rotateX": 2, "rotateY": 3.5, "rotateZ": -0.8, "scale": 1.12 },
+        "states": {
+          "title": "zsh — storyboard-brain",
+          "activeCommand": "npx remotion render StoryboardEngine out/brain.mp4",
+          "isFocused": true,
+          "clickStartFrame": 58,
+          "clickDuration": 14,
+          "clickTarget": "run",
+          "loadingStartFrame": 60,
+          "cursorState": "pointer",
+          "cursorStart": { "x": 380, "y": 210 },
+          "cursorEnd": { "x": 706, "y": 22 }
+        }
+      },
+      "transitionOut": "flash-white"
+    },
+    {
+      "id": "scene-05-browser",
+      "name": "05 · Preview & Controle JSON",
+      "durationInSeconds": 4.0,
+      "backdrop": {
+        "theme": "cyber",
+        "showDarkGradient": true,
+        "showSciFiGrid": true,
+        "showAsciiPattern": false,
+        "zDepth": -780
+      },
+      "camera": {
+        "from": { "cameraX": -18, "cameraY": -10, "cameraZ": 0, "tiltX": 2, "tiltY": -3.5, "zoom": 1.0 },
+        "to": { "cameraX": 0, "cameraY": 0, "cameraZ": 30, "tiltX": 0, "tiltY": 1.5, "zoom": 1.05 }
+      },
+      "text": {
+        "badge": "ZERO_CODE_TIMELINE",
+        "headline": "Controlado 100% por JSON",
+        "startFrame": 6,
+        "variant": "pop",
+        "font": "display",
+        "position": "top",
+        "highlights": {
+          "100%": { "color": "#fde047", "font": "impact", "scaleBoost": 1.24, "glow": true, "glowColor": "rgba(253,224,71,0.75)" },
+          "JSON": { "color": "#38bdf8", "font": "mono", "scaleBoost": 1.14, "glow": true, "glowColor": "rgba(56,189,248,0.7)" }
+        }
+      },
+      "ui": {
+        "component": "BrowserWindow",
+        "placement": { "x": 0, "y": 590, "z": 85, "rotateX": -1, "rotateY": -3, "rotateZ": 0.5, "scale": 1.1 },
+        "states": {
+          "url": "https://senslabs.dev/storyboard-brain/live",
+          "ctaLabel": "Exportar MP4",
+          "isFocused": true,
+          "loadingStartFrame": 12,
+          "clickStartFrame": 84,
+          "clickDuration": 18,
+          "clickTarget": "cta",
+          "cursorState": "pointer",
+          "cursorStart": { "x": 260, "y": 140 },
+          "cursorEnd": { "x": 650, "y": 405 }
+        }
+      },
+      "transitionOut": "none"
+    }
+  ]
+}
