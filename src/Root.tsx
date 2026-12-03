@@ -4,6 +4,7 @@ import {
   CinematicEngine25D,
   cinematicEngineSchema,
 } from './compositions/CinematicEngine25D';
+import { SpatialWorkspaceShowcase } from './compositions/SpatialWorkspaceShowcase';
 import { ACTS, VIDEO_CONFIG } from './engine/timing';
 import { Act01_HookAndShatter } from './scenes/Act01_HookAndShatter';
 import { Act02_OrangeVoid } from './scenes/Act02_OrangeVoid';
@@ -102,6 +103,17 @@ export const RemotionRoot: React.FC = () => {
           id="Act09-SocialCTA"
           component={Act09_SocialCTA}
           durationInFrames={ACTS.ACT_09.duration}
+          fps={VIDEO_CONFIG.fps}
+          width={VIDEO_CONFIG.width}
+          height={VIDEO_CONFIG.height}
+        />
+      </Folder>
+
+      <Folder name="SpatialLab">
+        <Composition
+          id="SpatialWorkspaceShowcase"
+          component={SpatialWorkspaceShowcase}
+          durationInFrames={240}
           fps={VIDEO_CONFIG.fps}
           width={VIDEO_CONFIG.width}
           height={VIDEO_CONFIG.height}
