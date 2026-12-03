@@ -11,7 +11,10 @@ import { z } from 'zod';
 import { AppleMonitor } from '../assets/AppleMonitor';
 import { SpatialBackdrop } from '../components/backgrounds/SpatialBackdrop';
 import { BrowserWindow } from '../components/windows/BrowserWindow';
+import { CodeDiffWindow } from '../components/windows/CodeDiffWindow';
 import { ExplorerFolders } from '../components/windows/ExplorerFolders';
+import { NewsArticleCard } from '../components/windows/NewsArticleCard';
+import { PromptInterface } from '../components/windows/PromptInterface';
 import { TerminalWindow } from '../components/windows/TerminalWindow';
 import { VSCodeDracula } from '../components/windows/VSCodeDracula';
 import mockStoryboardJson from '../data/mock_storyboard.json';
@@ -23,6 +26,7 @@ import {
   type StoryboardConfig,
   type StoryboardScene,
   computeStoryboardTimeline,
+  resolveUiType,
   storyboardConfigSchema,
 } from '../engine/storyboardSchema';
 import { FONTS } from '../styles/fonts';
@@ -89,14 +93,16 @@ const StoryboardSceneRenderer: React.FC<{
         }
       : states.cursorStart;
 
+  const uiType = resolveUiType(scene.ui);
+
   const cursorState = isClickingNow
     ? 'clicking'
-    : isLoadingNow && scene.ui.component === 'BrowserWindow'
+    : isLoadingNow && uiType === 'BrowserWindow'
       ? 'loading'
       : states.cursorState ?? 'pointer';
 
   const renderUiComponent = () => {
-    switch (scene.ui.component) {
+    switch (uiType) {
       case 'ExplorerFolders':
         return (
           <ExplorerFolders
@@ -169,6 +175,53 @@ const StoryboardSceneRenderer: React.FC<{
             />
           </AppleMonitor>
         );
+      case 'NewsArticleCard':
+        return (
+          <NewsArticleCard
+            title={states.title ?? 'Agentes autônomos já renderizam vídeo 2.5D via JSON'}
+            source={states.source ?? 'SENS WIRE'}
+            thumbnailImage={states.thumbnailImage}
+            isPixelArt={states.isPixelArt ?? true}
+            category={states.category}
+            publishedAt={states.publishedAt}
+            summary={states.summary}
+            isFocused={states.isFocused ?? true}
+            isLoading={isLoadingNow}
+            isClicking={isClickingNow}
+            clickTarget={states.clickTarget}
+            cursorPosition={cursorPos}
+            cursorState={cursorState}
+          />
+        );
+      case 'PromptInterface':
+        return (
+          <PromptInterface
+            promptText={states.promptText}
+            modelLabel={states.modelLabel}
+            assistantReply={states.assistantReply}
+            isFocused={states.isFocused ?? true}
+            isLoading={isLoadingNow}
+            isClicking={isClickingNow}
+            clickTarget={states.clickTarget}
+            cursorPosition={cursorPos}
+            cursorState={cursorState}
+          />
+        );
+      case 'CodeDiffWindow':
+        return (
+          <CodeDiffWindow
+            filePath={states.filePath}
+            addedLines={states.addedLines ?? []}
+            removedLines={states.removedLines ?? []}
+            contextLines={states.contextLines}
+            isFocused={states.isFocused ?? true}
+            isLoading={isLoadingNow}
+            isClicking={isClickingNow}
+            clickTarget={states.clickTarget}
+            cursorPosition={cursorPos}
+            cursorState={cursorState}
+          />
+        );
       case 'None':
       default:
         return null;
@@ -203,7 +256,7 @@ const StoryboardSceneRenderer: React.FC<{
         />
 
         {/* Camada do Componente 2D selecionado pelo JSON (layerIndex = 1) */}
-        {scene.ui.component !== 'None' && (
+        {uiType !== 'None' && (
           <ParallaxItem
             layerIndex={1}
             layerStepZ={4}
@@ -313,8 +366,8 @@ export const StoryboardEngineRenderer: React.FC<StoryboardRendererProps> = ({
           style={{ fontFamily: FONTS.mono }}
         >
           <span>
-            <strong className="text-cyan-400">{currentSegment.scene.name}</strong>{' '}
-            · UI: {currentSegment.scene.ui.component}
+            <strong className="text-[#32E6E2]">{currentSegment.scene.name}</strong>{' '}
+            · UI: {resolveUiType(currentSegment.scene.ui)}
           </span>
           <span>
             Z:{currentSegment.scene.ui.placement.z}px | Frame {frame}/

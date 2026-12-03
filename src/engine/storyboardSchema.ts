@@ -15,6 +15,9 @@ export const uiComponentTypeSchema = z.enum([
   'TerminalWindow',
   'BrowserWindow',
   'AppleMonitor',
+  'NewsArticleCard',
+  'PromptInterface',
+  'CodeDiffWindow',
   'None',
 ]);
 
@@ -39,7 +42,9 @@ export const storyboardSceneSchema = z
   name: z.string(),
   durationInSeconds: z.number().positive(),
   backdrop: z.object({
-    theme: z.enum(['dracula', 'cyber', 'obsidian']).default('dracula'),
+    theme: z
+      .enum(['dracula', 'cyber', 'obsidian', 'dark-tech'])
+      .default('dark-tech'),
     showDarkGradient: z.boolean().default(true),
     showSciFiGrid: z.boolean().default(true),
     showAsciiPattern: z.boolean().default(true),
@@ -61,7 +66,10 @@ export const storyboardSceneSchema = z
     highlights: z.record(z.string(), kineticHighlightSchema).optional(),
   }),
   ui: z.object({
-    component: uiComponentTypeSchema,
+    /** Identificador preferencial do componente 2D no cérebro JSON */
+    type: uiComponentTypeSchema.optional(),
+    /** Alias retrocompatível para `ui.type` */
+    component: uiComponentTypeSchema.optional(),
     placement: z
       .object({
         x: z.number().default(0),
@@ -103,6 +111,19 @@ export const storyboardSceneSchema = z
         hoveredId: z.string().optional(),
         ctaLabel: z.string().optional(),
         screenText: z.string().optional(),
+        source: z.string().optional(),
+        thumbnailImage: z.string().optional(),
+        isPixelArt: z.boolean().optional(),
+        category: z.string().optional(),
+        publishedAt: z.string().optional(),
+        summary: z.string().optional(),
+        promptText: z.string().optional(),
+        modelLabel: z.string().optional(),
+        assistantReply: z.string().optional(),
+        filePath: z.string().optional(),
+        addedLines: z.array(z.string()).optional(),
+        removedLines: z.array(z.string()).optional(),
+        contextLines: z.array(z.string()).optional(),
       })
       .optional(),
   }),
@@ -111,8 +132,18 @@ export const storyboardSceneSchema = z
     .default('none'),
 })
   .superRefine((scene, ctx) => {
+    const resolvedUiType = scene.ui.type ?? scene.ui.component;
+    if (!resolvedUiType) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['ui', 'type'],
+        message: `Cena "${scene.id}" deve definir ui.type (ou ui.component).`,
+      });
+      return;
+    }
+
     // Regra de profundidade: garante separação mínima entre UI e texto para evitar Z-fighting / clipping transversal
-    if (scene.ui.component !== 'None' && scene.text.headline.trim().length > 0) {
+    if (resolvedUiType !== 'None' && scene.text.headline.trim().length > 0) {
       const zGap = Math.abs(scene.text.z - scene.ui.placement.z);
       if (zGap < MIN_UI_TEXT_Z_GAP) {
         ctx.addIssue({
@@ -123,7 +154,7 @@ export const storyboardSceneSchema = z
       }
     }
 
-    if (scene.ui.component !== 'None') {
+    if (resolvedUiType !== 'None') {
       const backdropGap = scene.ui.placement.z - scene.backdrop.zDepth;
       if (backdropGap < MIN_UI_TEXT_Z_GAP) {
         ctx.addIssue({
@@ -146,6 +177,9 @@ export const storyboardConfigSchema = z.object({
 
 export type StoryboardScene = z.infer<typeof storyboardSceneSchema>;
 export type StoryboardConfig = z.infer<typeof storyboardConfigSchema>;
+
+export const resolveUiType = (ui: StoryboardScene['ui']) =>
+  ui.type ?? ui.component ?? 'None';
 
 export interface StoryboardTimelineSegment {
   scene: StoryboardScene;
