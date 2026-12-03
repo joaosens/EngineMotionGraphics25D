@@ -38,7 +38,7 @@ export const DEFAULT_STORYBOARD: StoryboardConfig =
   storyboardConfigSchema.parse(mockStoryboardJson);
 
 const TEXT_POSITION_TOP: Record<'top' | 'center' | 'bottom', string> = {
-  top: '140px',
+  top: '155px',
   center: '760px',
   bottom: '1380px',
 };
@@ -203,9 +203,9 @@ const StoryboardSceneRenderer: React.FC<{
         />
 
         {/* Camada de Texto Cinético */}
-        <ParallaxItem z={170} autoShadow={false} zIndex={40}>
+        <ParallaxItem z={40} autoShadow={false} zIndex={40}>
           <div
-            className="absolute left-10 right-10 flex flex-col items-center gap-4"
+            className="absolute left-14 right-14 flex flex-col items-center gap-4"
             style={{ top: TEXT_POSITION_TOP[scene.text.position] }}
           >
             {scene.text.badge && (
@@ -224,7 +224,7 @@ const StoryboardSceneRenderer: React.FC<{
               variant={scene.text.variant}
               font={scene.text.font}
               shadow="float"
-              className="text-[64px] font-black text-white leading-[1.1]"
+              className="text-[54px] font-black text-white leading-[1.12]"
               highlights={scene.text.highlights}
             />
           </div>
