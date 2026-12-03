@@ -1,7 +1,7 @@
 {
   "stack": "Remotion 4.0.548 + React 18 + TypeScript + TailwindCSS 3.4 + CSS 3D + SVG + @remotion/google-fonts",
   "keyFiles": {
-    "src/Root.tsx": "Registro da composicao master CinematicEngine25D (1620f), 9 Atos isolados e SpatialWorkspaceShowcase",
+    "src/Root.tsx": "Registro da composicao master CinematicEngine25D, 9 Atos, SpatialWorkspaceShowcase e StoryboardEngine (calculateMetadata)",
     "src/components/backgrounds/SpatialBackdrop.tsx": "Compositor de fundos profundos em -Z (SciFiGrid, AsciiPattern, DarkAtmosphere) com compensateScaleForZ",
     "src/components/windows/VSCodeDracula.tsx": "IDE VS Code tema Dracula com Fira Code exclusiva no codigo e estados interativos",
     "src/engine/IsometricStage.tsx": "Palco isometrico CSS 3D com IsometricBox e BillboardCard por rotacao inversa",
@@ -9,10 +9,15 @@
     "src/engine/physics.ts": "Presets de spring, useInertFloat senoidal, computeGravityBounce, computeKickOut e computeCameraShake",
     "src/engine/spatialMath.ts": "Matematica de projecao no eixo Z, compensateScaleForZ e drop-shadow proporcional a elevacao",
     "src/engine/timing.ts": "Timeline master 1080x1920 @ 30fps (1620 frames / 54s em 9 Atos)",
-    "src/styles/fonts.ts": "Montserrat, Anton, JetBrains Mono, Silkscreen, Inter e Fira Code via @remotion/google-fonts"
+    "src/styles/fonts.ts": "Montserrat, Anton, JetBrains Mono, Silkscreen, Inter e Fira Code via @remotion/google-fonts",
+    "README.md": "Documentacao profissional completa da Engine 2.5D, cérebro JSON e composicoes",
+    "src/compositions/StoryboardEngineRenderer.tsx": "Renderizador principal dinamico consumindo mock_storyboard.json com ParallaxContainer e Sequence",
+    "src/data/mock_storyboard.json": "Cerebro JSON com 5 cenas de teste (tempos, textos, camera, transicoes e UI components)",
+    "src/engine/storyboardSchema.ts": "Schema Zod v4 e computeStoryboardTimeline para o storyboard JSON"
   },
   "decisions": [
-    "Engine 2.5D pura em DOM/CSS 3D (perspective 1000-1200px, preserve-3d, zero Three.js/WebGL), fisica deterministica por springs e seno/cosseno via useCurrentFrame(), Fira Code exclusiva para codigo e Inter para UI chrome."
+    "Engine 2.5D pura em DOM/CSS 3D (perspective 1000-1200px, preserve-3d, zero Three.js/WebGL), fisica deterministica por springs e seno/cosseno via useCurrentFrame(), Fira Code exclusiva para codigo e Inter para UI chrome.",
+    "StoryboardBrain controlado por mock_storyboard.json + storyboardSchema.ts + StoryboardEngineRenderer com calculateMetadata dinamico no Root.tsx."
   ],
-  "updatedAt": "2026-12-03T16:39:37.128Z"
+  "updatedAt": "2026-12-03T16:54:59.047Z"
 }
